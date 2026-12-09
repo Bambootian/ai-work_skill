@@ -2,7 +2,7 @@
 
 usage:
   python -X utf8 -I -B codex_review.py <prompt.txt> <workdir> <outdir>
-         [--model M] [--effort xhigh] [--timeout 3300] [--stall 900] [--stop-at 90]
+         [--model M] [--effort xhigh] [--timeout 3300] [--stall 900] [--stop-at 95]
          [--online] [--codex PATH] [--dry-run]
 
 The prompt goes in on stdin; Codex runs in <workdir> with a read-only sandbox.
@@ -116,7 +116,7 @@ def main():
     ap.add_argument("prompt"); ap.add_argument("workdir"); ap.add_argument("outdir")
     ap.add_argument("--model"); ap.add_argument("--effort", default="xhigh")
     ap.add_argument("--timeout", type=int, default=3300); ap.add_argument("--stall", type=int, default=900)
-    ap.add_argument("--stop-at", type=float, default=90.0)
+    ap.add_argument("--stop-at", type=float, default=95.0)
     ap.add_argument("--online", action="store_true"); ap.add_argument("--codex"); ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     os.makedirs(a.outdir, exist_ok=True)

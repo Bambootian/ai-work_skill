@@ -33,14 +33,14 @@ change 文件各段的字节占比、各工具调用次数、逐条分类的回�
 
 ```
 python -X utf8 -I -B tools/codex_review.py <提示词文件> <工作目录> <输出目录>
-       [--model M] [--effort xhigh] [--timeout 3300] [--stall 900] [--stop-at 90] [--online] [--codex <路径>] [--dry-run]
+       [--model M] [--effort xhigh] [--timeout 3300] [--stall 900] [--stop-at 95] [--online] [--codex <路径>] [--dry-run]
 ```
 
 提示词从 stdin 喂，Codex 在工作目录里以只读沙箱跑；输出目录里是 `last_message.txt`、`events.jsonl`、`stderr.txt`、
 `run_log.json`。方向反方把工作目录指到快照目录即可。**同时只跑一个。**
 
 它替你处理的：
-- 开跑前从最新的 Codex 会话日志读周额度，到 `--stop-at`（默认 90%）就停下并以 3 退出，由人定。
+- 开跑前从最新的 Codex 会话日志读周额度，到 `--stop-at`（默认 95%，用户 2026-12-09 从 90% 提上来）就停下并以 3 退出，由人定。
 - 默认断网，用的是整组开关（0.170 起单独 `web_search="disabled"` 关不掉搜索）；`--online` 保留用户配置。
   断网时不读用户配置，模型从 `~/.codex/config.toml` 的 `model` 取，或用 `--model` 给。
 - `codex` 在 Windows 上是 `.cmd` 外壳：用 `shutil.which` 解析；超时杀的是整棵进程树。
@@ -49,5 +49,6 @@ python -X utf8 -I -B tools/codex_review.py <提示词文件> <工作目录> <输
 退出码：0 完成｜2 失败｜3 到额度停止线｜4 超时或连续两次卡住。
 
 验证（2026-12-09）：用替身程序（经 `.cmd` 外壳启动）跑过额度停止、正常完成、卡住一次后重试成功、连续卡住、超时，
-每次之后没有残留进程。**没有对真的 Codex 跑过**：当天本机周额度读数正好在 90% 停止线上。断网开关组来自知识库
-12-05/06 在同一版本（0.170.0）上的实测，Codex 升级后要重新核。
+每次之后没有残留进程。同日对真的 Codex（codex-cli 0.170.0，Windows）跑了一次暗号探针：工作目录里放一个带暗号的文件，
+让它读出暗号、报告有没有搜索工具、用 `curl.exe` 访问外站、试着写一个文件——暗号读对，没有搜索工具，`curl` 返回 000，
+写文件被拦，事件流里 0 条搜索事件，31 秒完成。也就是只读沙箱读得到文件、整组断网开关有效。Codex 升级后要重新核。

@@ -60,7 +60,7 @@ my-work-skill/
 
 | tag | 日期 | 内容 |
 |---|---|---|
-| v7.1 | 2026-12-09 | 检查跟着事件走（v8 设计第一步，只改规则；**尚未打 tag、尚未部署**，时机由用户定）：触发表六行取代「每个 change 至少一个 reviewer」；直办 / 探索；一张卡 = 一个看得见的结果；评审四条收敛（先说为哪件事、必修标准、最多两轮、返工只重跑改动路径）；断点写新交接后接着做，没敲定的不写成决定；backlog 去掉 8 KB 上限，hooks 3→2；机械信号 c；汇总加成本读数与减法、删末行追问；硬线要指得到出处；新增 `tools/`（读数脚本、共用评审运行器） |
+| v7.1 | 2026-12-09 | 检查跟着事件走（v8 设计第一步，只改规则；同日部署到机器并迁移小分子、new_review_create 两个项目）：触发表六行取代「每个 change 至少一个 reviewer」；直办 / 探索；一张卡 = 一个看得见的结果；评审四条收敛（先说为哪件事、必修标准、最多两轮、返工只重跑改动路径）；断点写新交接后接着做，没敲定的不写成决定；backlog 去掉 8 KB 上限，hooks 3→2；机械信号 c；汇总加成本读数与减法、删末行追问；硬线要指得到出处；新增 `tools/`（读数脚本、共用评审运行器） |
 | v7.0 | 2026-10-15 | change 形态脱离 OpenSpec（major）：一个 change 一个 `change.md`，主 spec 在 change 内就地改、差异 = git diff、归档 = git mv；critic 与 gate 读同一条 spec diff；退役 opsx 生成 skill / validate / archive 合并 / config 注入 / lite schema / route hook（hooks 3）/ OpenSpec CLI；并行前提 worktree-per-change |
 | v6.1 | 2026-10-15 | superpowers 插件退役（立项 brainstorm 改为对话）；hooks 6→4（退役两个 superpowers 守卫，旧注册无害）；change-loop / value-review 加「随时可说主线错了，不必等回顾」 |
 | v6.0 | 2026-10-15 | 船长模型（major）：问人只有四类、R2 不再人批、AI 决定记 `Decided:`；里程碑汇总取代 route check；fresh-context 方向反方；decisions 只收人裁定、watch 到期删行；change-loop 切除十余处过程约束；Hard Rules 9→7；路由两行、Now 三字段；bootstrap 带 v5.5→v6.0 迁移段（分批：new_review_create 先） |
