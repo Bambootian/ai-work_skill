@@ -1,4 +1,4 @@
-# my-work-skill v7 使用指南
+# my-work-skill v7 使用指南（当前 v7.1）
 
 > v5 = v4 的契约内核 + 面向 2026 frontier class 模型（能力下限 Opus 5）的减法重构。
 > v5.1 主线锚定；v5.2 WORKFLOW.md 退役、对齐 OpenSpec 1.13；v5.3 版本戳；v5.4 / v5.5 迁移回灌与用户裁定。
@@ -9,6 +9,9 @@
 > `docs/specs/2026-08-14-v5-subtraction-design.md`、`docs/specs/2026-09-08-v5.1-mainline-anchoring-design.md`、
 > `docs/specs/2026-10-15-v6-captain-model-design.md`、`docs/specs/2026-10-15-v7-change-form-design.md`
 > （证据与反方并排记录在 `docs/evidence/2026-10-14-workflow-review/`）。
+> **v7.1 = 检查跟着事件走（v8 设计的第一步，只改规则）**：重检查只在六种情况上（触发表），和立不立卡无关；直办与探索；
+> 一张卡 = 一个看得见的结果；评审四条收敛；断点写新交接后接着做；backlog 不再有 8 KB 上限；成本由读数脚本量。
+> 设计契约 `docs/specs/2026-12-09-v8-event-triggered-design.md`，读数与取证脚本在 `docs/evidence/2026-12-09-v8-audit/`。
 
 ## 1. 设计原理（一页）
 
@@ -53,10 +56,10 @@ skills 按需 / 持久文件）→ Prompt（skill 正文、dispatch 模板）→
 
 | 要素 | 内环（task） | change 环 | value 环 |
 |---|---|---|---|
-| 终止 | 绿 + commit；同一错误重复 → 换思路 / BLOCKED | DONE / DONE-ungated / BLOCKED / SPLIT | 里程碑汇总 ≤40 行 / project review ≤120 行，写给人；只问四类 |
+| 终止 | 绿 + commit；同一错误重复 → 换思路 / BLOCKED | DONE / DONE-ungated / BLOCKED / SPLIT；下一步清楚就接着做，不等「继续」 | 里程碑汇总 ≤40 行 / project review ≤120 行，写给人；只问四类 |
 | 回退 | 绿锚点 reset；fix-forward 仅限迭代内 | spec 层：主 spec 就地改 + git（不静默改契约）；tasks 由你在 spec 范围内自治改 | 人批准前零落地；最多提 1 个新 change 且在主线上 |
-| 粒度 | 一 task 一 commit | 0.5–2 天；超预算 = SPLIT 不是加班 | 触发：主线里程碑 / 板块收官 / 4 周 backstop / 机械信号 / 大投入前 / 模型换代 |
-| 验证 | 具名命令 + 期望输出 | spec critic 按内容判定；Verify 全跑；Gate 行 | 已证明 ≠ 已交付：判据证据取自用户产物；方向反方并排表 |
+| 粒度 | 一 task 一 commit | 一张卡 = 一个人看得见的结果（直办不立卡，探索一页卡）；超预算 = SPLIT 不是加班 | 触发：主线里程碑 / 板块收官 / 4 周 backstop / 机械信号 a / b / c / 大投入前 / 模型换代 |
+| 验证 | 具名命令 + 期望输出 | 重检查只看触发表六行（发给外人 / 花真钱长跑 / 会悄悄错的东西首次真用前 / 改约定 / 大投入或机械信号 / 看着对不对），写进 `Checks:` 行；评审最多送两轮；Verify 全跑 | 已证明 ≠ 已交付：判据证据取自用户产物；方向反方并排表；成本读数由脚本量 |
 
 ## 3. 融合决策记录（为什么不用 X——防止半年后重新调研一遍）
 
@@ -97,17 +100,32 @@ PostToolUse）下模型看得见的是 JSON `additionalContext` 或 exit 2 + std
 **接口与兼容承诺**（机器级 skill 与项目文件之间的契约；minor 版本内只增不改不删，要改或删 =
 major + 迁移段。在途 change 跨版本安全的前提就是这张表：状态在文件里，新 skill 接旧契约）
 
-| 接口 | 内容（v7.0） |
+| 接口 | 内容（v7.1） |
 |---|---|
-| CLAUDE.md 段名 | North Star / Stack & Conventions（含项目参数行）/ Toolkit（含 `版本:` 行）/ Session Start / Hard Rules / Enforcement |
-| backlog.md 段名 | Now（三字段：主线位置 / 下一步 / 悬而未决）/ 主线 / 支线 / Done |
-| Loop Contract | Outcome / Verify / Budget / Exit 四字段 + 可选 `Decided:`；位置 = change.md 头部（小项目根 SPEC.md） |
-| change 文件 | `<changes dir>/<id>/change.md`（`templates/change.md`）；接口段名只有 `## Loop Contract` / `## Tasks` / `## Close` + `Decided:` 行，其余段可增删；归档 `<changes dir>/archive/<date>-<id>/` |
+| CLAUDE.md 段名 | North Star / Stack & Conventions（含项目参数行）/ 对外与花钱关口（v7.1 新增）/ Toolkit（含 `版本:` 行）/ Session Start / Hard Rules / Enforcement |
+| backlog.md 段名 | Now（三字段：主线位置 / 下一步 / 悬而未决；v7.1 起只在主线位置变时改，在途细节在 change 的接手段）/ 主线（行尾可带预估卡数）/ 支线 / Done |
+| Loop Contract | Outcome / Verify / Budget / Exit 四字段 + 可选 `Decided:` + `Checks:`（v7.1 新增）；位置 = change.md 头部（小项目根 SPEC.md） |
+| change 文件 | `<changes dir>/<id>/change.md`（`templates/change.md`）；接口段名只有 `## Loop Contract` / `## Tasks` / `## Close` + `Decided:` 行，其余段可增删（v7.1 模板新增「接手」段）；归档 `<changes dir>/archive/<date>-<id>/` |
 | 能力主 spec | `<specs dir>/<cap>/spec.md`：Requirement + `#### Scenario:` WHEN/THEN + `## Architectural Decisions`（Source / Superseded / Fails when）；在 change 内就地改，差异 = git diff |
-| 路由与收尾 | Route / 主线 两行 + `BASE:` 行（写在 change 文件头部）；`Gate:` 两处——契约头写计划、Close 写结果 |
-| 回顾产物 | `<retros dir>/<date>-milestone.md`（≤40 行）/ `<date>-project-review.md` |
-| hooks | `hooks/` 清单、脚本名、matcher（v6.1 退役两个 superpowers 守卫、v7.0 退役 warn-route-before-opsx——清单只减、旧注册留着无害） |
+| 路由与收尾 | Route / 主线 两行 + `BASE:` 行（写在 change 文件头部；Route 取值 探索 / R1–R3，R0 直办不建文件）；`Checks:` 两处——契约头写触发了哪几行、Close 写结果与「评审到 `<hash>`」。v7.0 的 `Critic:` / `Gate:` 两行由它取代：旧卡照旧格式收尾，没有别的东西解析这两行 |
+| 回顾产物 | `<retros dir>/<date>-milestone.md`（≤40 行）/ `<date>-project-review.md` / `<date>-readout.json`（成本读数，下期当基线） |
+| hooks | `hooks/` 清单、脚本名、matcher（v6.1 退役两个 superpowers 守卫、v7.0 退役 warn-route-before-opsx——清单只减、旧注册留着无害；v7.1 退役 warn-backlog-size，这一个的旧注册要注销） |
+| 工具 | `<toolkit>/tools/readout.py`（成本读数）、`codex_review.py`（共用评审运行器）；留在 clone 里，经 `~/.claude/my-work-skill.toolkit-path` 找到 |
 | 版本戳 | `VERSION` = tag；项目 Toolkit 行 `版本:`；机器 `~/.claude/my-work-skill.toolkit-version` |
+
+**v7.0 → v7.1**（2026-12-09，v8 设计第一步；契约 `docs/specs/2026-12-09-v8-event-triggered-design.md`，FIELD-LOG 同日）
+
+| v7.0 | v7.1 |
+|---|---|
+| 动产品代码的 R1+ change 至少一个 reviewer；免跑要写理由（`Critic:` / `Gate:` 两行） | 重检查只在触发表六行上，和走哪条路无关；要跑先在 `Checks:` 写出第几行、为哪件事，写不出就不跑 |
+| R0–R3；拿不准取高一级；`Decided:` ≤5 条，超过即拆 | R0 直办（放宽到一次会话能做完的交付与修补，`deliver:` 提交）/ 探索（一页卡）/ R1–R2 建造 / R3 方向；拿不准从轻；一张卡 = 一个看得见的结果，不按决定条数拆 |
+| [blocking] = 违反 spec 或真实缺陷；轮数不限；每片各评 | 必修只限四种且说得出怎么触发，其余记已知限度；最多送审两轮；评的是自上次评审以来的累计改动，要近邻输入，别家模型优先；变异测试只在评审点名时做 |
+| 「task 组结束或任何 gate 后收工」；交接整段写在 backlog Now | 下一步清楚就接着做；每到自然断点把 change 的「接手」段写新（做到哪 / 下一步 / 没敲定的，没敲定的不写成决定）；Now 只在主线位置变时改；自动压缩只是兜底，以文件为准 |
+| backlog ≤8KB + warn-backlog-size hook；汇总附 `wc -c` | 没有字节上限，hook 退役；大小由成本读数报 |
+| 机械信号 a / b；汇总七段 + 末行「最不满意」 | 加信号 c（某主线步卡数 ≥ 预估 2 倍）；汇总八段：加成本读数（读数脚本量）、③ 顺手做减法两清单；删末行追问，人的流程抱怨当场存知识库 |
+| 硬线无出处要求 | 硬线要指得到出处（人的原话，或写下它的 change）；指不到的当 AI 的默认做法，卡住内容时可放宽并当场说 |
+| 18 份逐项目抄的评审脚本；观察位靠事后回填文字 | `tools/codex_review.py` 一份；`tools/readout.py` 发版前后各跑一次 |
+| hooks 3 | 2：heavy-test / destructive-git |
 
 **v5.5 → v6.0**（船长模型，FIELD-LOG 2026-10-15；证据 `docs/evidence/2026-10-14-workflow-review/`）
 
@@ -205,15 +223,15 @@ config.yaml 无 operations 段 → v5.2；hook 无 OutputEncoding 行 → v5.3�
 
 backlog 膨胀的根因是这些内容没有指定的家；记录膨胀的根因是写入有规则、读回靠记忆。写之前查表；
 **热存储**（每 session 或每路由都读：CLAUDE.md、backlog、在途 change 文件与其改过的主 spec 段、项目参数、watchlist、decisions）
-有上限：backlog ≤8KB（hook）；watchlist / decisions 靠只收四类 + 到期收缩；留给未来的条件优先写到它会
-被读到的地方。**冷存储**（归档、git、docs/notes、retros、冻结能力的 spec 与测试）随便长。
+靠去处管，不靠字节上限（v7.1 起 backlog 的 8 KB 线与 hook 退役，大小由成本读数报）：watchlist / decisions 靠只收
+四类 + 到期收缩；留给未来的条件优先写到它会被读到的地方。**冷存储**（归档、git、docs/notes、retros、冻结能力的 spec 与测试）随便长。
 
 | 内容 | 家 |
 |---|---|
 | 终态、成功判据、anti-scope | CLAUDE.md North Star 段（当前阶段只在 backlog Now） |
 | 运行须知（命令、耗时、机器产物别手改）；项目参数（资源停止线 / 花钱上限 / 大投入门槛 / 第二反方） | CLAUDE.md Stack & Conventions |
 | 主线路径、下一步、触发在望的支线 | backlog.md |
-| session 交接（位置 / 下一步 / 悬而未决） | backlog.md Now 段，整段覆盖、债务结转 |
+| session 交接（做到哪 / 下一步 / 没敲定的） | 在途 change 的「接手」段，每到自然断点整段写新；没有在途卡时与主线位置一起写在 backlog.md Now 段（整段覆盖、债务结转） |
 | 留给未来的条件（watch） | 优先：要动的文件头 / Verify 断言 / spec Requirement 下一行；放不下 → `docs/watchlist.md`（同支线行格式，带触发，到期规则同支线） |
 | 能力契约（Requirement + WHEN/THEN Scenario） | `<specs dir>/<cap>/spec.md`，在 change 内就地改；change.md「Spec 改动」只列清单，差异 = git diff |
 | 单个 change 的过程、读数、gate 结果、失败注记、AI 决定（`Decided:`）、事后订正 | 归档的 change.md 末尾（小项目 `docs/changes/<id>.md`） |
@@ -223,4 +241,7 @@ backlog 膨胀的根因是这些内容没有指定的家；记录膨胀的根因
 | 冻结 / 退役能力的 spec、守它的测试、探针 | 移出日常读取与 Verify 路径（冷目录 / 默认不跑的 marker），搬不删；ARCHITECTURE 留一行指针 |
 | 不属于任何 change 的探针读数、方法教训、外部事实核实、反方全文 | `docs/notes/<date>-<slug>.md`，一题一文件 |
 | 里程碑汇总 / 工程复盘 | `<retros dir>`（既有项目 `openspec/retros/`，其他 `docs/retros/`）：`<date>-milestone.md` / `<date>-project-review.md` |
-| 工具包自身的流程问题 | 汇总 ⑦ `工具包:` 一行 → 工具包会话 grep 收割进 toolkit FIELD-LOG |
+| 工具包自身的流程问题 | 汇总 ⑦ `工具包:` 一行 → 工具包会话 grep 收割进 toolkit FIELD-LOG；同一行存一份进知识库 |
+| 人对工作流的抱怨 | 当场逐字存知识库（没有知识库：`docs/notes/toolkit-feedback.md`） |
+| 成本读数 | `<retros dir>/<date>-readout.json` + 汇总 ⑧ 粘输出 |
+| 硬线的出处 | 人定的：`docs/decisions.md`（逐字原话 + 日期）；AI 定的：写下它的 change 的 `Decided:` 行或主 spec Architectural Decisions 的 Source |

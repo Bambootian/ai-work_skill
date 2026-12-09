@@ -1,9 +1,11 @@
 # my-work-skill
 
-AI 工程开发工作流 v7.0：契约内核 + 主线锚定 + 船长模型（人只定方向 / 钱 / 时间 / 找谁，AI 决定其余并
+AI 工程开发工作流 v7.1：契约内核 + 主线锚定 + 船长模型（人只定方向 / 钱 / 时间 / 找谁，AI 决定其余并
 在里程碑汇总里给人否决；方向层 fresh-context 反方；热存储到期）+ 自家 change 形态（一个 change 一个
 `change.md`，能力主 spec 在 change 内就地改，差异 = git diff，归档 = git mv；不再依赖 OpenSpec 或 superpowers）
-+ 2026 frontier class 模型适配（能力下限 Opus 5）。设计契约：`docs/specs/2026-08-14-v5-subtraction-design.md`（v5）、
++ 检查跟着事件走（重检查只在触发表六行上，和立不立卡无关；成本由读数脚本量）
++ 2026 frontier class 模型适配（能力下限 Opus 5）。v7.1 是 v8 设计（`docs/specs/2026-12-09-v8-event-triggered-design.md`）
+的第一步，只改规则；第二步（文件布局与三端）是 v8.0。设计契约：`docs/specs/2026-08-14-v5-subtraction-design.md`（v5）、
 `docs/specs/2026-09-08-v5.1-mainline-anchoring-design.md`（v5.1）、`docs/specs/2026-10-15-v6-captain-model-design.md`（v6.0）、
 `docs/specs/2026-10-15-v7-change-form-design.md`（v7.0）；证据与反方并排记录在 `docs/evidence/2026-10-14-workflow-review/`；
 v5.2–v5.5 无独立 spec，记录见 `FIELD-LOG.md` 2026-09-11。
@@ -21,15 +23,16 @@ my-work-skill/
 ├── docs/plans/              # 实现计划
 ├── docs/evidence/           # 回顾记录与反方并排文档（原始数据在各自 raw/，gitignored）
 ├── docs/overview.html       # 工作流全景图网页（展示介绍用）：三层循环、船长模型、全流程与 Change Loop 细分
-├── hooks/                   # PreToolUse / PostToolUse 脚本源码 + README（原则、注册片段、heavy-test Day-1 四问、echo 用例）
+├── hooks/                   # PreToolUse 脚本源码 + README（原则、注册片段、heavy-test Day-1 四问、echo 用例）
+├── tools/                   # 留在 clone 里的两个脚本：readout.py（成本读数，只计数）、codex_review.py（共用的 Codex 只读评审运行器）
 ├── skills/                  # 由 project-bootstrap 部署到 ~/.claude/skills/
-│   ├── project-bootstrap/   # 部署 + 立项：装 skills、brainstorm、回填、hooks、迁移（含 backlog 瘦身）
-│   ├── change-loop/         # 核心：风险路由 + 契约循环（含 dispatch-prompt.md：派发 / reviewer / spec critic / 方向反方）
-│   └── value-review/        # 里程碑汇总（写给人）+ project review（板块收官）+ 方向反方的触发与并排表
+│   ├── project-bootstrap/   # 部署 + 立项：装 skills、brainstorm、回填、hooks、迁移
+│   ├── change-loop/         # 核心：路由（直办 / 探索 / 建造）+ 契约循环 + 检查触发表（含 dispatch-prompt.md：派发 / reviewer / spec critic / 方向反方）
+│   └── value-review/        # 里程碑汇总（写给人，含成本读数与减法）+ project review（板块收官）+ 方向反方的触发与并排表
 └── templates/
-    ├── CLAUDE.md            # 项目模板（含 North Star 段、常设授权，~40 行常驻）
-    ├── backlog.md           # 索引式 backlog：Now / 主线 / 支线 / Done，≤8KB
-    └── change.md            # 一个 change 一个文件：路由两行 + BASE / Loop Contract / Why / Non-goals / Spec 改动 / Decisions / Scenarios / 流程 / Tasks / 注记 / Close
+    ├── CLAUDE.md            # 项目模板（含 North Star 段、对外与花钱关口、常设授权）
+    ├── backlog.md           # 索引式 backlog：Now / 主线 / 支线 / Done
+    └── change.md            # 一个 change 一个文件：路由两行 + BASE / Loop Contract（含 Checks）/ Why / Non-goals / Spec 改动 / Decisions / Scenarios / 流程 / Tasks / 接手 / 注记 / Close
 ```
 
 ## 修改约定
@@ -40,8 +43,8 @@ my-work-skill/
 - 循环机制的数值与判据唯一权威在 `skills/change-loop` 与 `skills/value-review`；GUIDE 等处速查冲突以 skill 为准。
 - 新经验进 GUIDE.md 与 skills，实测证据进 FIELD-LOG.md；hook 脚本只改 `hooks/`，改完跑其 README 的 echo 用例。
   WORKFLOW.md v3.6 已退役（v5.2），原文见 tag v5.1。
-- skill 正文不放评估位 / 观察位（部署的是静态副本，没人会删）；GREEN 观察只记 FIELD-LOG 并带到期日，
-  到期未回填即作废。
+- skill 正文不放评估位 / 观察位（部署的是静态副本，没人会删）。观察不写成等人回填的文字（v6、v7 的观察项全部
+  到期未填）：发版前后各跑一次 `tools/readout.py`，对照表进 FIELD-LOG；台账里的复发信号尽量写成脚本数得出的。
 - 改 skill 正文前，先 grep 各部署项目 `retros/` 最近两份汇总的 `工具包:` 行——那是项目 session 留给工具包的
   RED 候选（项目 session 不读本仓库，回路是工具包侧主动取）。
 - 每加一条约束先答四问（GUIDE §1）：替换掉了什么、热存储净减多少、防哪种失败、近几周在当前模型上出现过吗。
@@ -57,6 +60,7 @@ my-work-skill/
 
 | tag | 日期 | 内容 |
 |---|---|---|
+| v7.1 | 2026-12-09 | 检查跟着事件走（v8 设计第一步，只改规则；**尚未打 tag、尚未部署**，时机由用户定）：触发表六行取代「每个 change 至少一个 reviewer」；直办 / 探索；一张卡 = 一个看得见的结果；评审四条收敛（先说为哪件事、必修标准、最多两轮、返工只重跑改动路径）；断点写新交接后接着做，没敲定的不写成决定；backlog 去掉 8 KB 上限，hooks 3→2；机械信号 c；汇总加成本读数与减法、删末行追问；硬线要指得到出处；新增 `tools/`（读数脚本、共用评审运行器） |
 | v7.0 | 2026-10-15 | change 形态脱离 OpenSpec（major）：一个 change 一个 `change.md`，主 spec 在 change 内就地改、差异 = git diff、归档 = git mv；critic 与 gate 读同一条 spec diff；退役 opsx 生成 skill / validate / archive 合并 / config 注入 / lite schema / route hook（hooks 3）/ OpenSpec CLI；并行前提 worktree-per-change |
 | v6.1 | 2026-10-15 | superpowers 插件退役（立项 brainstorm 改为对话）；hooks 6→4（退役两个 superpowers 守卫，旧注册无害）；change-loop / value-review 加「随时可说主线错了，不必等回顾」 |
 | v6.0 | 2026-10-15 | 船长模型（major）：问人只有四类、R2 不再人批、AI 决定记 `Decided:`；里程碑汇总取代 route check；fresh-context 方向反方；decisions 只收人裁定、watch 到期删行；change-loop 切除十余处过程约束；Hard Rules 9→7；路由两行、Now 三字段；bootstrap 带 v5.5→v6.0 迁移段（分批：new_review_create 先） |
