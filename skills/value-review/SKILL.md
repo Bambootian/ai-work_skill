@@ -43,7 +43,8 @@ description: Use before routing the next change when any of these hold - a mainl
 ⑧ **成本读数**：不靠自己估，跑工具包的读数脚本并粘输出（toolkit 路径读 `~/.claude/my-work-skill.toolkit-path`）：
    `python -I -B <toolkit>/tools/readout.py <项目根> --since <上份汇总日期> --json <retros dir>/<date>-readout.json --baseline <上份的 readout.json>`
    （首次没有基线就不带 `--baseline`）。该降的：只动流程文件的提交占比、每个主线步的卡数、卡的中位大小、每周送审次数、
-   会话中途光写「继续」的次数（送审次数数的是提交正文里的 `Reviewed:` 行，所以每轮评审都要记）。只记不评的：上下文峰值、
+   会话中途光写「继续」的次数（送审次数脚本数两样：送审命令的调用，和提交正文里的 `Reviewed:` 行——每轮评审都要记，
+   否则后一样数不到）。只记不评的：上下文峰值、
    问进度次数、新会话开场的「继续」。读数连续两期往坏的方向走 → 写进 ⑦。
 末行：`模型: <会话模型名>`。
 

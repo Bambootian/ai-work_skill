@@ -1,7 +1,7 @@
 # <change-id>
 Route: 探索 | R<1-3> — <一行理由>
 主线: 第 N 步 <change-id> | 第 N 步前置（只读测量 / enabling） | 支线（来源）| 等待期活
-BASE: <路由时的 HEAD 短 hash——评审 / WITHDRAWN / 归档后复原的 diff 基线；SPLIT 子 change 抄父的>
+BASE: <路由时的 HEAD 短 hash——spec diff / WITHDRAWN / 归档后复原的基线；SPLIT 子 change 抄父的>
 
 <!-- 探索卡只留：头部三行、Loop Contract 的 Outcome（想知道什么）/ Budget（最多花多少）/ Exit（到哪止损）/ Checks、Tasks、接手、注记、Close；其余段删掉。 -->
 

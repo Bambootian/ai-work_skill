@@ -223,8 +223,8 @@ config.yaml 无 operations 段 → v5.2；hook 无 OutputEncoding 行 → v5.3�
 
 backlog 膨胀的根因是这些内容没有指定的家；记录膨胀的根因是写入有规则、读回靠记忆。写之前查表；
 **热存储**（每 session 或每路由都读：CLAUDE.md、backlog、在途 change 文件与其改过的主 spec 段、项目参数、watchlist、decisions）
-靠去处管，不靠字节上限（v7.1 起 backlog 的 8 KB 线与 hook 退役，大小由成本读数报）：watchlist / decisions 靠只收
-四类 + 到期收缩；留给未来的条件优先写到它会被读到的地方。**冷存储**（归档、git、docs/notes、retros、冻结能力的 spec 与测试）随便长。
+靠去处管，不靠字节上限（v7.1 起 backlog 的 8 KB 线与 hook 退役，大小由成本读数报）：watchlist 靠到期收缩，decisions
+是决定账本、只增不删；留给未来的条件优先写到它会被读到的地方。**冷存储**（归档、git、docs/notes、retros、冻结能力的 spec 与测试）随便长。
 
 | 内容 | 家 |
 |---|---|
@@ -245,4 +245,4 @@ backlog 膨胀的根因是这些内容没有指定的家；记录膨胀的根因
 | 人对工作流的抱怨 | 当场逐字存知识库（没有知识库：`docs/notes/toolkit-feedback.md`） |
 | 成本读数 | `<retros dir>/<date>-readout.json` + 汇总 ⑧ 粘输出 |
 | 硬线的出处 | 账本编号（上一行）；指不到编号的硬线当 AI 的默认做法 |
-| 评审记录 | 紧接着的那次提交正文一行 `Reviewed: <hash>｜<范围>｜第 n 行｜第 k 轮｜必修、已知限度条数`；立卡的在 Close 汇总 |
+| 评审记录 | 紧接着的那次提交正文一行 `Reviewed: <hash>｜<范围>｜第 n 行｜第 k 轮｜必修、已知限度条数`；立卡的在 Close 汇总。基线只认范围盖住这次要评范围的记录 |
