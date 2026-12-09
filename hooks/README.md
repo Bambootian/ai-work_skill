@@ -29,8 +29,8 @@ project-bootstrap Step 3）：工具事件下模型看得见的只有 JSON `hook
 `warn-apply-phase`（v3）已在 v5 切除（FIELD-LOG 2026-08-14 ablation 台账）；`block-replaced-skills`、
 `block-superpowers-specs-dir` 随 superpowers 插件退役于 v6.1，`warn-route-before-opsx` 随 OpenSpec 退役于 v7.0
 （matcher 无对象；路由两行写在 change 文件头部）——FIELD-LOG 2026-10-15；这三类旧注册留着无害。
-`warn-backlog-size` 随 backlog 的 8 KB 上限退役于 v7.1（FIELD-LOG 2026-12-09：两个项目一个月里为守这条线查了 495 次
-大小、提醒触发 449 次）——**这一个的旧注册要注销并删掉项目里的脚本副本**：留着它会继续按 8 KB 提醒。
+`warn-backlog-size` 随 backlog 的 8 KB 上限退役于 v7.1（FIELD-LOG 2026-12-09：两个项目四周多里为守这条线查了 464 次
+大小、提醒触发 435 次）——**这一个的旧注册要注销并删掉项目里的脚本副本**：留着它会继续按 8 KB 提醒。
 
 ## 注册（`.claude/settings.json`，MERGE 不覆盖）
 

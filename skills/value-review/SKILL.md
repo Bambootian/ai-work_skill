@@ -22,8 +22,8 @@ description: Use before routing the next change when any of these hold - a mainl
 
 ① **你现在能做到的新东西**：从本期归档的 Outcome 行与 `deliver:` 提交（`git log <上份汇总 commit>..HEAD --grep='^deliver:' --format=%s`）
    汇总，只写用户可见产物。
-② **本期我定的事**：`git log $(git log -1 --format=%H -- <retros>)..HEAD -- <archive dir> docs/notes` 列归档与笔记，grep `Decided:` 聚合；
-   难撤回（⚠）在前，每条一句 + 要改的代价；在此否决。附本期花费对项目参数线的读数。
+② **本期我定的事**：`git log $(git log -1 --format=%H -- <retros>)..HEAD -- <archive dir> docs/notes` 列归档与笔记，grep `Decided:` 聚合
+   （带决定账本的编号）；难撤回（⚠）在前，每条一句 + 要改的代价；在此否决。附本期花费对项目参数线的读数。
 ③ **到期移出与减法**：到期 = 条目出生后已过 ≥2 份汇总（只数 `retros/*-milestone.md` 与 `*-project-review.md`，
    旧 route-check 只作上一份锚点不计）或行出生日（`git blame`）距今 ≥8 周；绑定具名未来事件或未开始主线步
    的免到期。逐条审：触发了 → 路由 change；没触发但条件仍成立且能绑到具名事件 → 改绑并注明；其余删行
@@ -39,12 +39,12 @@ description: Use before routing the next change when any of these hold - a mainl
    一行（`ls <changes dir>/*/change.md` 读出；无则不写）；唯一下一步。
 ⑥ **需要你定的**：只限方向 / 钱 / 时间 / 找谁，每条带推荐与改主意的代价；没有写「无」。**没敲定的写成没敲定**，带当前
    倾向和理由，不混进 ② 当成决定。
-⑦ **`工具包:`** 一行：工作流哪里卡或重（没有写「无」）；同一行存一份进知识库。
+⑦ **`工具包:`** 一行：工作流哪里卡或重（没有写「无」）；同一行存一份进知识库（没有知识库：`docs/notes/toolkit-feedback.md`）。
 ⑧ **成本读数**：不靠自己估，跑工具包的读数脚本并粘输出（toolkit 路径读 `~/.claude/my-work-skill.toolkit-path`）：
    `python -I -B <toolkit>/tools/readout.py <项目根> --since <上份汇总日期> --json <retros dir>/<date>-readout.json --baseline <上份的 readout.json>`
    （首次没有基线就不带 `--baseline`）。该降的：只动流程文件的提交占比、每个主线步的卡数、卡的中位大小、每周送审次数、
-   会话中途光写「继续」的次数。只记不评的：上下文峰值、问进度次数、新会话开场的「继续」。读数连续两期往坏的方向走 →
-   写进 ⑦。
+   会话中途光写「继续」的次数（送审次数数的是提交正文里的 `Reviewed:` 行，所以每轮评审都要记）。只记不评的：上下文峰值、
+   问进度次数、新会话开场的「继续」。读数连续两期往坏的方向走 → 写进 ⑦。
 末行：`模型: <会话模型名>`。
 
 ## Project review（板块收官，七项）
@@ -64,7 +64,7 @@ description: Use before routing the next change when any of these hold - a mainl
 （不加载工作流，项目约束文档只作证据）。第二个反方：项目参数「第二反方」写了必派 / 不派就照它；写「按内容判定」或未写时，改 North Star /
 新板块 / 花费超参数任一即派，派不派在并排表表头写一行理由；有第二个模型家族可用则优先用它。反方擅长
 发现问题，方向建议只作参考；方向由人看并排表后定。反方全文进 `docs/notes/<date>-adversary.md`，
-不进常驻文档、不转述；只有人定下的方向进 `docs/decisions.md`。
+不进常驻文档、不转述；人定下的方向进决定账本（人定，带原话与日期）。
 
 ## 共同规则
 

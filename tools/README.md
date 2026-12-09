@@ -17,8 +17,14 @@ python -I -B tools/readout.py <项目根> [--since YYYY-MM-DD] [--until YYYY-MM-
 - `--phrase` 数人的发言里出现某个短语的次数（只给次数）。
 - `--product` 是算「动到产品代码的提交」用的路径前缀，默认 `pipeline/,src/,scripts/,cli.py,skills/`，别的工程要自己给。
 
-局限：只有 Claude Code 的日志；子代理的 token 没有计入；「继续」「问进度」按字面匹配短发言，换了说法的会漏；
-「每个主线步的卡数」按 change 文件 `主线:` 行的前几个字归并，同一步写法不一会被拆开。
+送审次数有两个数：命令里出现 `codex exec`、`codex_review.py` 或旧的逐项目评审脚本（`run_review.py` / `run_adversary.py`）
+的调用次数；以及提交正文里 `Reviewed:` 行的条数（v7.1 起每轮评审记一行，不依赖用哪个工具送审）。
+
+局限：
+- 只有 Claude Code 的日志，而且 **Claude Code 默认删掉 30 天前的会话日志**：基线要在量的当时用 `--json` 存下来，以后对照
+  看每周的数（`--baseline` 打的就是每周的数），窗口不要超过 30 天。
+- 子代理的 token 没有计入；「继续」「问进度」按字面匹配短发言，换了说法的会漏。
+- 「每个主线步的卡数」按 change 文件 `主线:` 行的前几个字归并，同一步写法不一会被拆开。
 
 底本是 `docs/evidence/2026-12-09-v8-audit/scripts/` 里的一次性取证脚本。没有搬过来的：决定编号被哪些文件引用、
 change 文件各段的字节占比、各工具调用次数、逐条分类的回测——那些是一次性的发现，不是要跟踪的数。

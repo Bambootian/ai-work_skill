@@ -2,14 +2,14 @@
 
 > subagent 看不到主循环的任何上下文；省略任何 REQUIRED 槽位 = 派发无效。
 > 派 reviewer / critic / 方向反方不请示（常设授权见项目 CLAUDE.md）。
-> 回报里「已经定的」和「没敲定的」分开写；没敲定的不写成决定。
 
 ```markdown
 ## Model (REQUIRED)
 <默认继承会话模型。例外：浏览器自动化 / 网页抓取类派发必须降级 Sonnet 或更低
 （token 失控实测多次）。裁判永不弱于产出方；方向反方用最强可用模型。评审与反方别家模型优先：
 有第二个模型家族可用就用它——Codex 走 `<toolkit>/tools/codex_review.py`（toolkit 路径读
-`~/.claude/my-work-skill.toolkit-path`；只读、默认断网、开跑前读周额度，同时只跑一个）。>
+`~/.claude/my-work-skill.toolkit-path`；只读、默认断网、开跑前读周额度，`--stop-at` 取项目参数的资源停止线，
+同时只跑一个）。>
 
 ## Objective (REQUIRED)
 <一个任务，一个产出。不是两个。>
@@ -24,7 +24,7 @@
 - Scope：只动 <files/areas>；无顺手改动
 
 ## Output format (REQUIRED)
-<返回什么——数据，不是叙事。目标 ≤2,000 token（reviewer / critic ≤3,000）。>
+<返回什么——数据，不是叙事。目标 ≤2,000 token（reviewer / critic ≤3,000）。「已经定的」和「没敲定的」分开写。>
 
 ## Boundaries (REQUIRED)
 - 禁止再派 agent（单层扁平扇出，无例外）
@@ -34,8 +34,9 @@
 
 ## Reviewer 变体（触发表第 2、3 行的独立评审；对象是代码或文稿）
 
-- 什么时候派、为哪件事：change-loop §4 触发表。评的是**自上次评审以来的累计改动**（基线 = 上一条「评审到 `<hash>`」，
-  没有就用 BASE），按结果评，不按片评；改动太大按模块分开各派一次。
+- 什么时候派、为哪件事：change-loop §4 触发表。评的是**这个范围自上次评审以来的累计改动**（基线 = 提交正文里这个范围
+  最近一条 `Reviewed:` 的 hash；这个范围从没评过就给现状全文），按结果评，不按片评；改动太大按模块分开各派一次。
+  Context 槽写明范围（路径或模块）。
 - fresh-context：只给 diff + change 文件 + spec diff（与 critic 同一条命令：`git diff <BASE> -- <Spec 改动列出的文件>`，BASE 读 change 文件头部）
   + 评审标准，**不给**产生它的推理过程。就地删掉的 scenario 是 spec diff 里的 `-` 行，要看。
 - 每条 finding 标注。**[blocking]（必修）只限这四种，并且说得出怎么触发**：会让结论、名单、放行算错；与人的原话

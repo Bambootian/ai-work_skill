@@ -104,7 +104,12 @@ settings.json 里命令类 matcher 必须 `Bash|PowerShell`，路径必须走 `$
   Contract」改成「读 Loop Contract 与接手段」；Enforcement 行去掉 backlog-size；项目自加的「每个 change 至少一个 reviewer」
   「免跑要写理由」「backlog 超 8KB 先瘦身」一类句子删掉（旧规则会压过新 skill），删除清单进首份里程碑汇总 ②；Toolkit 行 v7.1。
   ③ backlog.md 头部句对照模板替换（去掉 8KB 与 hook；Now 只在主线位置变时改）；主线行不补预估卡数，下次拆步时再写。
-  ④ 在途 change 按旧格式收尾（头部 `Critic:` / `Gate:` 两行照旧）；新 change 起用 `templates/change.md`（`Checks:` 行、接手段）。
+  ④ 决定账本：项目已有带编号的账本就认它（路径写进 CLAUDE.md Hard Rules「决定账本」那一句）；`docs/decisions.md` 头部
+  「只收方向 / 钱 / 时间 / 找谁的人裁定」那行改为「决定账本：每条编号、标人定 / AI 定；人的话逐字记，带谁与日期」。历史
+  条目不补标、不搬；没有账本的项目到第一条决定时再建。
+  ⑤ 在途 change 按旧格式收尾（头部 `Critic:` / `Gate:` 两行照旧）；新 change 起用 `templates/change.md`（`Checks:` 行、接手段）。
+  归档里逐项目抄的评审脚本副本是历史，不动；以后的评审用工具包的 `tools/codex_review.py`。迁移后各范围都还没有
+  `Reviewed:` 记录，第一次评审按现状全文评。
 
 ## Step 3 — Hooks（此时 stack 已知）
 

@@ -11,13 +11,14 @@ description: Use when starting any piece of project work — feature, bugfix, re
 
 ## 1. Route（任何 spec / 代码之前）
 
-先查回顾触发（value-review 的 description；读最近一份汇总 ⑤ 的信号行）。读过要动的代码与对应的能力主 spec
+先查回顾触发（value-review 的 description；读最近一份汇总 ⑤ 的信号行；本主线步已归档的卡数到了预估的 2 倍也算命中）。
+读过要动的代码与对应的能力主 spec
 （`<specs dir>/<cap>/spec.md`，按 Requirement 名 / Decision ID 定位）再路由——爆炸半径在代码里。
 
 - **R0 直办**：一次会话能做完、没替人做难撤回的决定、没碰长期契约（主 spec、数据格式、预登记口径；非代码工程里已定稿的
   大纲、口径、体例、台账结构）。不立卡、不写 backlog——打包、出一份文档、整理产物、修补刚交付的东西都在这里，是主线步也
   只打勾。开工前一句 verify 命令与期望，自审 diff；做完一句话说做了什么、怎么确认的。提交信息以 `deliver:` 开头，里程碑汇总
-  靠它列出交付物。
+  靠它列出交付物。直办碰到触发表（§4）照样查：不为此立卡，第几行、为哪件事写在这次 `deliver:` 提交的正文里。
 - **探索**：要的是一个答案（测量、对比、试样、选型）。一页卡，契约只写三行：想知道什么（Outcome）、最多花多少（Budget）、
   到哪止损（Exit）。「此路不通」是合格结果。探索留下的脚本和阈值是一次性的，要长期用就按建造重新落地。
 - **R1 / R2 建造**：增加或改变以后还要依赖的东西，完整的卡（§2）。R1 = 单 capability、无新架构决策 / 外部依赖；R2 = 新
@@ -74,9 +75,12 @@ git diff：`git diff <BASE> -- <清单里的 spec 文件>`，BASE 读 change 文
 时间（排期、预算延长）、找谁 / 对外不可逆（外发、公开、删数据）。其余你定并记 `Decided:`；答案取决于真跑结果的题，
 先用默认值跑完再定。
 
-**硬线要指得到出处**：写进契约、配置、检查脚本的硬线（上限、只能、必须），人定的指 `docs/decisions.md` 的一条（带逐字原话与
-日期），你定的指写下它的 change（`Decided:` 行或 Architectural Decisions 的 Source）。指不到出处的一律当你的默认做法：卡住
-内容或质量时不必请示就可以放宽，记一条 `Decided:`，并当场告诉人。说「专家要求」「按您说的」，必须指得到一条人定的。
+**决定进账本，硬线指得到账本**：决定账本是 `docs/decisions.md`（项目已有带编号的账本就用那一本，沿用它的编号方式）。
+每条带编号、标清谁定的（人 / AI）。人或专家给的话——不管属不属于四类——当场**逐字**记一条：原话、谁、日期。你定的每条
+`Decided:` 也记一条（AI 定：一句 + 理由 + 什么情况下失效），`Decided:` 行里写编号；架构决策照旧写在主 spec 的
+Architectural Decisions，那里的 ID 就是它的编号。写进契约、配置、检查脚本的硬线（上限、只能、必须）要带账本编号。
+**指不到编号的一律当 AI 的默认做法**：卡住内容或质量时不必请示就可以放宽，记一条并当场告诉人；指到的是人定的那条，
+就不能自己放宽。说「专家要求」「按您说的」，必须指得到一条标为人定的。
 
 **Spec 自检**（成文后、进循环前）：按内容判定，命中下列信号才派，并写进 `Checks:`——新数据契约或架构决策、预登记口径
 （触发表第 4 行）、要花真钱真跑（第 2 行）。工具是 fresh-context spec critic（`dispatch-prompt.md`），输入 = change 文件 +
@@ -92,7 +96,7 @@ git diff：`git diff <BASE> -- <清单里的 spec 文件>`，BASE 读 change 文
   observed / hypothesis）append 进 change 文件「注记」→ 立即 docs-commit → 换思路或 BLOCKED。fix-forward 仅限迭代内。
 - **每次失败尝试都记注记**：对话记忆不跨会话，文件跨。同一错误重复出现即换思路或 BLOCKED，不换说法重试；
   诊断出复合任务 → 拆分（spec 范围内自治改 Tasks；动 spec / 范围 / 预算 = SPLIT，停下交人；子 change 抄父的 BASE 行、继承「Spec 改动」行，Source 保留父 id）。
-- 订正与无所属 change 的技术决定：追加到相关归档末尾或 `docs/notes/` 一行，不进 backlog / decisions。
+- 订正追加到相关归档末尾或 `docs/notes/` 一行，不进 backlog；无所属 change 的技术决定进决定账本一条（AI 定）。
 
 ## 4. 检查：只看触发表
 
@@ -119,8 +123,11 @@ git diff：`git diff <BASE> -- <清单里的 spec 文件>`，BASE 读 change 文
   记 `Decided:` 打 ⚠。
 - **返工只重跑被改动路径覆盖的检查。**
 
-累计改动的基线：上一次评审在 Close 的 `Checks:` 结果行里写的「评审到 `<hash>`」（`grep -rh '评审到' <changes dir>` 取最近
-一条）；没有就用本卡 BASE。评审是 fresh-context 的：只给 diff（代码或文稿）+ change 文件 + 同一条 spec diff + 标准，不给
+**评审记录按范围记，写在提交里**：每轮评审回来，在紧接着的那次提交（修复提交、接手段的 docs-commit，直办就是那次
+`deliver:` 提交）正文里写一行 `Reviewed: <评审看到的短 hash>｜<范围：路径或模块>｜第 n 行｜第 k 轮｜必修 <n>、已知限度 <n>`。
+累计改动的基线按范围找：`git log --grep='^Reviewed:' --format=%b | grep '^Reviewed:' | grep '<路径或模块>'` 的第一条就是这个
+范围上次评到哪；**这个范围从没评过，就评它的现状全文，不按 diff**——上次评的是别的范围，不能拿它的 hash 当基线。
+评审是 fresh-context 的：只给 diff（代码或文稿）+ change 文件 + 同一条 spec diff + 标准，不给
 产生它的推理过程——就地删掉的 scenario 是 diff 里的 `-` 行，要有人看。别家模型用工具包的共用运行器
 `<toolkit>/tools/codex_review.py`（toolkit 路径读 `~/.claude/my-work-skill.toolkit-path`），不往项目里抄副本。
 
@@ -132,9 +139,10 @@ Rules）——不请示；派不出去 → 报原因、标 ungated，**不在本
 
 ## 5. Close（立卡的；五步一个 commit `archive(<id>): …`）
 
-① Close 段 append：每条 Verify 命令的真实输出（不概述、不「应该过」）、Outcome 一行、`Checks:` 结果行（跑了第几行｜评审到
-`<hash>`｜送了几轮｜必修几条、已知限度几条；触发了没跑成写原因）、Decided 聚合、出口态 DONE / DONE-ungated / BLOCKED / SPLIT
-（触发了的检查没跑成只能 DONE-ungated；没触发的不降级）。探索卡只写：答案或「此路不通」、花了多少、留下什么。
+① Close 段 append：每条 Verify 命令的真实输出（不概述、不「应该过」）、Outcome 一行、`Checks:` 结果行（跑了第几行、各评了
+哪个范围、送了几轮、必修与已知限度条数——抄各轮的 `Reviewed:` 行；触发了没跑成写原因）、Decided 聚合（带账本编号）、出口态
+DONE / DONE-ungated / BLOCKED / SPLIT（触发了的检查没跑成只能 DONE-ungated；没触发的不降级）。探索卡只写：答案或「此路
+不通」、花了多少、留下什么；有了答案就是 DONE，「此路不通」也是。
 ② 核主 spec：本 change 的决策都带 Source、被推翻的已 Superseded、新 spec 的 Purpose 非占位。
 ③ 归档（DONE / DONE-ungated / SPLIT 父 / WITHDRAWN；**BLOCKED 不归档**，留在 `<changes dir>` 就是在途标记）：`git add` 旁文件
 → `git mv <changes dir>/<id> <changes dir>/archive/<date>-<id>` → `git add <changes dir>/archive/<date>-<id>`（Close 段也进
@@ -146,13 +154,13 @@ commit）→ `test ! -d <changes dir>/<id>`；小项目 `SPEC.md` 移入 `docs/c
 放不下才进 `docs/watchlist.md` 并带触发；写前 grep 旧条目，重复 / 矛盾则合并。
 ⑤ 可选 lint：`grep -L '#### Scenario' <specs dir>/*/spec.md` 应为空。
 归档后复原本 change 改了哪些契约：`git diff <BASE>..<archive commit> -- <清单文件>`（BASE 读归档 change.md 头部）。
-在途的旧卡（头部是 `Critic:` / `Gate:` 两行）按旧格式收尾。
+在途的旧卡（头部是 `Critic:` / `Gate:` 两行）按旧格式收尾：头部写了要跑的评审照跑（收敛按 §4 四条），写了免的照免。
 
 ## 6. 断点与交接
 
 **下一步清楚、又不属于人要定的事，就接着做**，不停下来等一句「继续」。只在这几种情况结束这一轮：碰到人要定的四类事；
-触发表第 1、2 行等人点头；启动了一跑几天的任务（交代清楚做了什么、预计多久、怎么查，由人定时来问）；BLOCKED。
-本轮等得起的（几分钟到一两个小时）自己监视着等。
+触发表第 1、2 行等人点头；启动了一跑几天的任务（交代清楚做了什么、预计多久、怎么查，由人定时来问）；BLOCKED 或 SPLIT。
+本轮等得起的（几分钟到一两个小时）自己监视着等；给人看了样本（第 6 行），不依赖答复的部分接着做。
 
 **每到自然断点**（task 组结束、检查回来、长跑启动前）**把 change 文件的「接手」段整段写新并提交，然后接着做。**
 人随时可能换会话，不会每次专门交代；人说要换时再补一次完整的。接手段三块：做到哪｜下一步｜没敲定的。**没敲定的就

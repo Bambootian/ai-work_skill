@@ -49,8 +49,8 @@ skills 按需 / 持久文件）→ Prompt（skill 正文、dispatch 模板）→
 
 **官方仍要求外部支撑的四样**（《Prompting Claude Fable 5》，对整个 frontier class 成立）：
 文件化持久记忆、fresh-context 验证 subagent、进度声明对照 tool result 审计、
-意图上下文 + 短指令形式的范围纪律。本工具包分别以 Loop Contract 与 land-the-plane、
-分级 gate 评审 + spec critic + 方向反方、证据 gate、North Star 段 + backlog 主线承载。
+意图上下文 + 短指令形式的范围纪律。本工具包分别以 Loop Contract 与接手段、
+触发表上的独立评审 + spec critic + 方向反方、Close 的真实 Verify 输出、North Star 段 + backlog 主线承载。
 
 ## 2. 循环速查（数值与判据的权威在 change-loop / value-review skill，冲突以彼为准）
 
@@ -107,7 +107,7 @@ major + 迁移段。在途 change 跨版本安全的前提就是这张表：状�
 | Loop Contract | Outcome / Verify / Budget / Exit 四字段 + 可选 `Decided:` + `Checks:`（v7.1 新增）；位置 = change.md 头部（小项目根 SPEC.md） |
 | change 文件 | `<changes dir>/<id>/change.md`（`templates/change.md`）；接口段名只有 `## Loop Contract` / `## Tasks` / `## Close` + `Decided:` 行，其余段可增删（v7.1 模板新增「接手」段）；归档 `<changes dir>/archive/<date>-<id>/` |
 | 能力主 spec | `<specs dir>/<cap>/spec.md`：Requirement + `#### Scenario:` WHEN/THEN + `## Architectural Decisions`（Source / Superseded / Fails when）；在 change 内就地改，差异 = git diff |
-| 路由与收尾 | Route / 主线 两行 + `BASE:` 行（写在 change 文件头部；Route 取值 探索 / R1–R3，R0 直办不建文件）；`Checks:` 两处——契约头写触发了哪几行、Close 写结果与「评审到 `<hash>`」。v7.0 的 `Critic:` / `Gate:` 两行由它取代：旧卡照旧格式收尾，没有别的东西解析这两行 |
+| 路由与收尾 | Route / 主线 两行 + `BASE:` 行（写在 change 文件头部；Route 取值 探索 / R1–R3，R0 直办不建文件）；`Checks:` 两处——契约头写触发了哪几行、Close 写结果；每轮评审另在提交正文记一行 `Reviewed: <hash>｜<范围>｜…`（累计改动的基线与送审次数都读它）。v7.0 的 `Critic:` / `Gate:` 两行由 `Checks:` 取代：旧卡照旧格式收尾，只有读数脚本为了数旧卡的免评审比例还读 `Gate:` |
 | 回顾产物 | `<retros dir>/<date>-milestone.md`（≤40 行）/ `<date>-project-review.md` / `<date>-readout.json`（成本读数，下期当基线） |
 | hooks | `hooks/` 清单、脚本名、matcher（v6.1 退役两个 superpowers 守卫、v7.0 退役 warn-route-before-opsx——清单只减、旧注册留着无害；v7.1 退役 warn-backlog-size，这一个的旧注册要注销） |
 | 工具 | `<toolkit>/tools/readout.py`（成本读数）、`codex_review.py`（共用评审运行器）；留在 clone 里，经 `~/.claude/my-work-skill.toolkit-path` 找到 |
@@ -123,7 +123,7 @@ major + 迁移段。在途 change 跨版本安全的前提就是这张表：状�
 | 「task 组结束或任何 gate 后收工」；交接整段写在 backlog Now | 下一步清楚就接着做；每到自然断点把 change 的「接手」段写新（做到哪 / 下一步 / 没敲定的，没敲定的不写成决定）；Now 只在主线位置变时改；自动压缩只是兜底，以文件为准 |
 | backlog ≤8KB + warn-backlog-size hook；汇总附 `wc -c` | 没有字节上限，hook 退役；大小由成本读数报 |
 | 机械信号 a / b；汇总七段 + 末行「最不满意」 | 加信号 c（某主线步卡数 ≥ 预估 2 倍）；汇总八段：加成本读数（读数脚本量）、③ 顺手做减法两清单；删末行追问，人的流程抱怨当场存知识库 |
-| 硬线无出处要求 | 硬线要指得到出处（人的原话，或写下它的 change）；指不到的当 AI 的默认做法，卡住内容时可放宽并当场说 |
+| decisions 只收四类人裁定，AI 的决定只在各卡的 `Decided:` 行；硬线无出处要求 | 决定都进账本并编号，标人定 / AI 定，人的话逐字记；硬线要带账本编号，指不到的当 AI 的默认做法，卡住内容时可放宽并当场说 |
 | 18 份逐项目抄的评审脚本；观察位靠事后回填文字 | `tools/codex_review.py` 一份；`tools/readout.py` 发版前后各跑一次 |
 | hooks 3 | 2：heavy-test / destructive-git |
 
@@ -234,14 +234,15 @@ backlog 膨胀的根因是这些内容没有指定的家；记录膨胀的根因
 | session 交接（做到哪 / 下一步 / 没敲定的） | 在途 change 的「接手」段，每到自然断点整段写新；没有在途卡时与主线位置一起写在 backlog.md Now 段（整段覆盖、债务结转） |
 | 留给未来的条件（watch） | 优先：要动的文件头 / Verify 断言 / spec Requirement 下一行；放不下 → `docs/watchlist.md`（同支线行格式，带触发，到期规则同支线） |
 | 能力契约（Requirement + WHEN/THEN Scenario） | `<specs dir>/<cap>/spec.md`，在 change 内就地改；change.md「Spec 改动」只列清单，差异 = git diff |
-| 单个 change 的过程、读数、gate 结果、失败注记、AI 决定（`Decided:`）、事后订正 | 归档的 change.md 末尾（小项目 `docs/changes/<id>.md`） |
+| 单个 change 的过程、读数、检查结果、失败注记、本卡替人定了哪些事（`Decided:`，带账本编号）、事后订正 | 归档的 change.md 末尾（小项目 `docs/changes/<id>.md`） |
 | 已定规格、未开工的步 | 前置探针的归档，或 `docs/notes/`；backlog 主线行只留一句 + 路径 |
 | 架构决策 + 为什么 + 失效前提 | capability 级：主 spec `## Architectural Decisions`，在 change 内写入、带 Fails when 与 `*Source: change <id> (<date>)*` 只写一次；被推翻的改写为 Superseded；项目级：ARCHITECTURE.md / DESIGN.md Decisions |
-| 人的裁定（只限方向 / 钱 / 时间 / 找谁 / 对外不可逆） | `docs/decisions.md`，一行一条人话：日期｜裁定｜理由｜失效前提；技术决定不进这里 |
+| 决定（人的和 AI 的） | 决定账本 `docs/decisions.md`（项目已有带编号的账本就用那一本）：每条编号、标人定 / AI 定；人的话逐字记，带谁与日期；AI 定的一句 + 理由 + 失效前提。架构决策仍在主 spec Architectural Decisions |
 | 冻结 / 退役能力的 spec、守它的测试、探针 | 移出日常读取与 Verify 路径（冷目录 / 默认不跑的 marker），搬不删；ARCHITECTURE 留一行指针 |
 | 不属于任何 change 的探针读数、方法教训、外部事实核实、反方全文 | `docs/notes/<date>-<slug>.md`，一题一文件 |
 | 里程碑汇总 / 工程复盘 | `<retros dir>`（既有项目 `openspec/retros/`，其他 `docs/retros/`）：`<date>-milestone.md` / `<date>-project-review.md` |
 | 工具包自身的流程问题 | 汇总 ⑦ `工具包:` 一行 → 工具包会话 grep 收割进 toolkit FIELD-LOG；同一行存一份进知识库 |
 | 人对工作流的抱怨 | 当场逐字存知识库（没有知识库：`docs/notes/toolkit-feedback.md`） |
 | 成本读数 | `<retros dir>/<date>-readout.json` + 汇总 ⑧ 粘输出 |
-| 硬线的出处 | 人定的：`docs/decisions.md`（逐字原话 + 日期）；AI 定的：写下它的 change 的 `Decided:` 行或主 spec Architectural Decisions 的 Source |
+| 硬线的出处 | 账本编号（上一行）；指不到编号的硬线当 AI 的默认做法 |
+| 评审记录 | 紧接着的那次提交正文一行 `Reviewed: <hash>｜<范围>｜第 n 行｜第 k 轮｜必修、已知限度条数`；立卡的在 Close 汇总 |

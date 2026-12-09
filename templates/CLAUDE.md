@@ -35,7 +35,7 @@ change（`<changes dir>/*/change.md`，或根 SPEC.md）；有则读 Loop Contra
   CLI 接口 / 预登记口径）先改 spec
 - 不加未被要求的范围
 - 问人只有四类：方向、钱、时间、找谁 / 对外不可逆；其余自决并记 `Decided:`，难撤回的在里程碑
-  汇总里给人否决
+  汇总里给人否决。决定账本：<`docs/decisions.md` | 项目已有的那本>——每条编号、标人定 / AI 定，人的话逐字记
 - subagent：派发用 dispatch-prompt.md 槽位、约束逐字重述，禁止再派 agent，浏览器 / 抓取类降级
   Sonnet；独立评审、spec 自检、方向反方、高噪音隔离的派发是**常设授权**（harness 对多 agent 编排
   的 opt-in 不适用于单个 subagent）——不请示；派不出去 → 报原因、标 ungated，不在本会话 inline 替代

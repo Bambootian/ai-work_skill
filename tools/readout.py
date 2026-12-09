@@ -11,9 +11,11 @@ days; the logs directory is derived from the repo path under ~/.claude/projects.
 --phrase counts human turns that contain TEXT (the count only).
 --json stores the numbers; --baseline prints old -> new for the tracked ones.
 
-Limits: Claude Code logs only; subagent tokens are not counted; short human
-turns ("continue", progress polls) are matched literally, so reworded ones are
-missed; the product-code share depends on --product.
+Limits: Claude Code logs only, and Claude Code deletes session logs after 30
+days by default, so a baseline has to be stored with --json when it is taken
+and windows are compared per week; subagent tokens are not counted; short
+human turns ("continue", progress polls) are matched literally, so reworded
+ones are missed; the product-code share depends on --product.
 """
 import argparse
 import collections
@@ -34,6 +36,8 @@ PROCESS = {"backlog", "rules", "change-files", "decisions", "watchlist", "retros
 DEFAULT_PRODUCT = "pipeline/,src/,scripts/,cli.py,skills/"
 CONTINUE = {"继续", "继续吧", "继续工程吧", "继续工程", "好的继续", "继续推进"}
 TOOLKIT_SKILLS = ("change-loop", "value-review", "project-bootstrap")
+# a shell command that sends something out for review: codex directly, the shared runner, or an old per-project copy
+REVIEW_RUN = ("codex exec", "codex_review.py", "run_review.py", "run_adversary.py")
 BIG_CARD = 40 * 1024          # v7.0 red line for one change file
 STEP_CARDS_SIGNAL = 10        # 2 x the default big-investment threshold (5 changes)
 TS = re.compile(r'"timestamp":"(\d{4}-\d{2}-\d{2})')
@@ -86,7 +90,10 @@ def git_readout(repo, since, until, product):
     out = {"commits": total, "commits_only_process": only_process, "commits_touch_product": touch_product,
            "commits_touch_tests": touch_tests,
            "deliver_commits": len(git(repo, "log", f"--since={since} 00:00:00", f"--until={until} 23:59:59",
-                                      "--format=%h", "--grep=^deliver:").split())}
+                                      "--format=%h", "--grep=^deliver:").split()),
+           # one "Reviewed:" line per review round, written in commit bodies from v7.1 on
+           "review_records": len(re.findall(r"^Reviewed:", git(repo, "log", f"--since={since} 00:00:00",
+                                            f"--until={until} 23:59:59", "--format=%b", "--grep=^Reviewed:"), re.M))}
     start = git(repo, "rev-list", "-1", f"--before={since} 00:00:00", "HEAD").strip()
     end = git(repo, "rev-list", "-1", f"--before={until} 23:59:59", "HEAD").strip()
     for name in ("CLAUDE.md", "AGENTS.md", "backlog.md"):
@@ -185,7 +192,7 @@ def parse_ts(s):
 
 def logs_readout(logs, since, until, phrases):
     files = sorted(glob.glob(os.path.join(logs, "*.jsonl"))) if logs and os.path.isdir(logs) else []
-    sessions = compactions = sessions_compacted = size_checks = hook_fired = hook_errors = codex_calls = agent_calls = polls = 0
+    sessions = compactions = sessions_compacted = size_checks = hook_fired = hook_errors = review_runs = agent_calls = polls = 0
     peaks = []; per_day = collections.Counter(); idle_all = []; skills = collections.Counter()
     cont_total = cont_opening = cont_away = 0; cont_mid = []; phrase_hits = collections.Counter()
     for path in files:
@@ -229,7 +236,7 @@ def logs_readout(logs, since, until, phrases):
                         elif name == "Skill" and str(inp.get("skill")) in TOOLKIT_SKILLS: skills[str(inp.get("skill"))] += 1
                         elif name in ("Bash", "PowerShell"):
                             cmd = str(inp.get("command", ""))
-                            if "codex exec" in cmd: codex_calls += 1
+                            if any(k in cmd for k in REVIEW_RUN): review_runs += 1
                             if "wc -c" in cmd and "backlog.md" in cmd: size_checks += 1
                     continue
                 text = human_text(j)
@@ -251,7 +258,13 @@ def logs_readout(logs, since, until, phrases):
             compactions += compact_here; sessions_compacted += bool(compact_here)
     peaks.sort()
     weeks = max(1.0, ((date.fromisoformat(until) - date.fromisoformat(max(since, min(per_day) if per_day else since))).days + 1) / 7)
+    def per_week(n):
+        return round(n / weeks, 1)
     return {
+        "log_weeks": round(weeks, 1),
+        "bare_continue_mid_per_week": per_week(len(cont_mid)), "bare_continue_opening_per_week": per_week(cont_opening),
+        "progress_polls_per_week": per_week(polls), "backlog_size_checks_per_week": per_week(size_checks),
+        "backlog_hook_fired_per_week": per_week(hook_fired),
         "log_files": len(files), "sessions": sessions, "compactions": compactions, "sessions_compacted": sessions_compacted,
         "context_peak_median": int(median(peaks)), "context_peak_p90": p90(peaks),
         "human_turn_days": len(per_day), "human_turns": sum(per_day.values()),
@@ -261,7 +274,7 @@ def logs_readout(logs, since, until, phrases):
         "bare_continue_mid_idle_hours": round(sum(cont_mid) / 60, 1),
         "progress_polls": polls, "backlog_size_checks": size_checks, "backlog_hook_fired": hook_fired,
         "backlog_hook_errors": hook_errors,
-        "codex_exec_calls": codex_calls, "codex_exec_per_week": round(codex_calls / weeks, 1), "agent_calls": agent_calls,
+        "review_runs": review_runs, "review_runs_per_week": per_week(review_runs), "agent_calls": agent_calls,
         "skill_calls": dict(skills), "phrase_turns": dict(phrase_hits),
     }
 
@@ -276,16 +289,17 @@ TRACKED = [
     ("cards_per_step_median", "每个主线步的卡数（中位）", "down"),
     ("cards_per_step_top5", "卡最多的几个主线步", "down"),
     ("card_bytes_median", "卡的中位大小（字节）", "down"),
-    ("codex_exec_per_week", "每周送审次数（codex exec）", "down"),
-    ("bare_continue_mid_session", "会话中途光写「继续」", "down"),
-    ("backlog_size_checks", "查 backlog 大小的次数", "zero"),
-    ("backlog_hook_fired", "backlog 提醒 hook 触发次数", "zero"),
+    ("review_runs_per_week", "每周送审次数（codex exec 或评审运行器的调用）", "down"),
+    ("review_records", "提交里的评审记录（Reviewed: 行）", "info"),
+    ("bare_continue_mid_per_week", "每周会话中途光写「继续」", "down"),
+    ("backlog_size_checks_per_week", "每周查 backlog 大小的次数", "zero"),
+    ("backlog_hook_fired_per_week", "每周 backlog 提醒 hook 触发次数", "zero"),
     ("cards_over_40kb", "超过 40 KB 的卡", "zero"),
     ("rules_bytes_end", "规则文件字节", "info"),
     ("backlog_bytes_end", "backlog 字节", "info"),
     ("context_peak_median", "会话上下文峰值（中位）", "info"),
-    ("progress_polls", "问进度次数", "info"),
-    ("bare_continue_session_opening", "新会话开场的「继续」", "info"),
+    ("progress_polls_per_week", "每周问进度次数", "info"),
+    ("bare_continue_opening_per_week", "每周新会话开场的「继续」", "info"),
 ]
 WORD = {"down": "该降", "zero": "该归零", "info": "只记"}
 
@@ -297,7 +311,7 @@ def report(r):
     print("-- 提交")
     print(f"提交总数 {g['commits']}｜只动流程文件 {g['commits_only_process']}（{pct(g['commits_only_process'], g['commits'])}）"
           f"｜动到产品代码 {g['commits_touch_product']}（{pct(g['commits_touch_product'], g['commits'])}）"
-          f"｜动到测试 {g['commits_touch_tests']}｜deliver: 提交 {g['deliver_commits']}")
+          f"｜动到测试 {g['commits_touch_tests']}｜deliver: 提交 {g['deliver_commits']}｜评审记录（Reviewed: 行）{g['review_records']}")
     print(f"规则文件 {rules_s} → {rules_e} 字节｜backlog.md {g.get('backlog_bytes_start')} → {g.get('backlog_bytes_end')} 字节")
     print("-- 卡（归档的 change 文件）")
     if g["cards"]:
@@ -314,6 +328,7 @@ def report(r):
     if not g["log_files"]:
         print("没有找到会话日志")
         return
+    print(f"日志覆盖 {g['log_weeks']} 周（对照基线时看每周的数）")
     print(f"会话 {g['sessions']} 个｜压缩 {g['compactions']} 次，发生在 {g['sessions_compacted']} 个会话里"
           f"｜上下文峰值：中位 {g['context_peak_median']:,}，p90 {g['context_peak_p90']:,} token")
     print(f"人的发言 {g['human_turns']} 次，{g['human_turn_days']} 天，每天中位 {g['human_turns_per_day_median']} 次"
@@ -321,7 +336,7 @@ def report(r):
     print(f"光写「继续」{g['bare_continue']} 次：新会话开场 {g['bare_continue_session_opening']}，离开 4 小时以上回来 {g['bare_continue_after_4h']}，"
           f"会话中途 {g['bare_continue_mid_session']}（之前空等中位 {g['bare_continue_mid_idle_min_median']} 分钟，合计 {g['bare_continue_mid_idle_hours']} 小时）")
     print(f"问进度 {g['progress_polls']} 次｜查 backlog 大小 {g['backlog_size_checks']} 次｜backlog 提醒 hook 触发 {g['backlog_hook_fired']} 次，报错 {g['backlog_hook_errors']} 次")
-    print(f"codex exec {g['codex_exec_calls']} 次（每周 {g['codex_exec_per_week']}）｜子代理派发 {g['agent_calls']} 次｜skill 调用 {g['skill_calls']}")
+    print(f"送审（codex exec 或评审运行器的调用）{g['review_runs']} 次（每周 {g['review_runs_per_week']}）｜子代理派发 {g['agent_calls']} 次｜skill 调用 {g['skill_calls']}")
     if g["phrase_turns"]:
         print(f"含指定短语的人的发言：{g['phrase_turns']}")
 
