@@ -12,6 +12,11 @@
   <无 | 如 累计 $N>；大投入门槛 <默认：新板块 / 改 North Star、板块终态或主线段 / 主线步预估 ≥5 个 change>；
   第二反方 <不派（默认）| 按内容判定 | 必派>。未声明 = 无停止线；新付费渠道首次仍问一次并写回这里。
 
+## 对外与花钱关口
+- 对外：<这个项目里什么算发给外人或公开——如「交给专家的回件包」「公开仓库的 push」；没有写「无」>
+- 花钱与长跑：<什么算花真钱、长时间占机器、大额度——如「云机全量跑」「批量调付费 API」；没有写「无」>
+- 到了关口：按 change-loop 触发表第 1 / 2 行查完，报代价，等人点头；小规模演练与只读评审不用等。
+
 ## Toolkit
 - my-work-skill clone: <绝对路径>（`hooks/` 源码、`templates/`、GUIDE §6 归属表在此解析）
 - 版本: <vX.Y>（bootstrap 写入 = 本项目文件对应的工具包版本；迁移完成才改）
@@ -20,7 +25,7 @@
 先比对 Toolkit 版本与 `~/.claude/my-work-skill.toolkit-version`（机器上已部署的 skill 版本）：
 不等或任一缺失 → 先跑 project-bootstrap 迁移（绿树 task 边界、单独 docs commit）再继续。
 读 North Star 段；读 backlog.md 的 Now 段与主线段（缺文件或缺这两段同样先迁移）；找在途
-change（`<changes dir>/*/change.md`，或根 SPEC.md）；有则读 Loop Contract 后 ≤2 行报告状态并直接继续。
+change（`<changes dir>/*/change.md`，或根 SPEC.md）；有则读 Loop Contract 与「接手」段后 ≤2 行报告状态并直接继续。
 
 ## Hard Rules
 - 任何 change 先经 change-loop 路由，再动 spec 或代码
@@ -32,8 +37,8 @@ change（`<changes dir>/*/change.md`，或根 SPEC.md）；有则读 Loop Contra
 - 问人只有四类：方向、钱、时间、找谁 / 对外不可逆；其余自决并记 `Decided:`，难撤回的在里程碑
   汇总里给人否决
 - subagent：派发用 dispatch-prompt.md 槽位、约束逐字重述，禁止再派 agent，浏览器 / 抓取类降级
-  Sonnet；gate 评审、spec 自检、方向反方、高噪音隔离的派发是**常设授权**（harness 对多 agent 编排
+  Sonnet；独立评审、spec 自检、方向反方、高噪音隔离的派发是**常设授权**（harness 对多 agent 编排
   的 opt-in 不适用于单个 subagent）——不请示；派不出去 → 报原因、标 ungated，不在本会话 inline 替代
 
 ## Enforcement
-hooks 见 .claude/settings.json（heavy-test / destructive-git / backlog-size，由 project-bootstrap 部署）
+hooks 见 .claude/settings.json（heavy-test / destructive-git，由 project-bootstrap 部署）

@@ -1,16 +1,17 @@
 # <change-id>
-Route: R<0-3> — <一行理由>
+Route: 探索 | R<1-3> — <一行理由>
 主线: 第 N 步 <change-id> | 第 N 步前置（只读测量 / enabling） | 支线（来源）| 等待期活
-BASE: <路由时的 HEAD 短 hash——critic / gate / WITHDRAWN / 归档后复原的 diff 基线；SPLIT 子 change 抄父的>
+BASE: <路由时的 HEAD 短 hash——评审 / WITHDRAWN / 归档后复原的 diff 基线；SPLIT 子 change 抄父的>
+
+<!-- 探索卡只留：头部三行、Loop Contract 的 Outcome（想知道什么）/ Budget（最多花多少）/ Exit（到哪止损）/ Checks、接手、注记、Close；其余段删掉。 -->
 
 ## Loop Contract
 - Outcome: <做完后谁能观察到什么不同——操作者还是 North Star 用户，注明；不用代号>
 - Verify: <具名命令 + 期望输出。"测试通过"四个字无效>
 - Budget: <max 天数>
-- Exit: DONE（Verify 全绿 + Outcome 落地；底线 gate 没跑 → DONE-ungated）| BLOCKED（blockers 附后）| SPLIT（拆分方案）
-- Decided: <可选；你替人定的事，一句一条，≤5；难撤回（改数据契约 / 改配置身份 / 已外发 / 已花钱）标 ⚠>
-- Critic: <视角 | 免> — <理由>
-- Gate: <视角 | 免> — <理由>
+- Exit: DONE（Verify 全绿 + Outcome 落地；触发了的检查没跑成 → DONE-ungated）| BLOCKED（blockers 附后）| SPLIT（拆分方案）
+- Decided: <可选；你替人定的事，一句一条；难撤回（改数据契约 / 改配置身份 / 已外发 / 已花钱）标 ⚠>
+- Checks: <change-loop 触发表第几行 — 为哪件事、在什么时机跑；一行一条；没有写「无」>
 
 ## Why
 <≤10 行人话：问题、为什么现在、谁能观察到什么不同>
@@ -38,8 +39,14 @@ BASE: <路由时的 HEAD 短 hash——critic / gate / WITHDRAWN / 归档后复�
 ## Tasks
 - [ ] 1.1 <任务> — 验证：<命令 → 期望输出>
 
+## 接手
+<每到自然断点整段重写并提交；人随时可能换会话>
+- 做到哪：<一两句 + 最后一个绿 commit>
+- 下一步：<唯一一个动作>
+- 没敲定的：<一条一句，带当前倾向和理由；不写成决定。没有写「无」>
+
 ## 注记
 <失败注记 append：task id + tried / observed / hypothesis>
 
 ## Close
-<append：每条 Verify 真输出 / Outcome 一行 / Gate 行 / Decided 聚合 / 出口态 / 读数；归档后订正追加于此>
+<append：每条 Verify 真输出 / Outcome 一行 / Checks 结果行（跑了第几行｜评审到 <hash>｜几轮｜必修与已知限度条数）/ Decided 聚合 / 出口态 / 读数；归档后订正追加于此>

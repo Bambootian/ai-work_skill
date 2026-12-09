@@ -2,11 +2,14 @@
 
 > subagent 看不到主循环的任何上下文；省略任何 REQUIRED 槽位 = 派发无效。
 > 派 reviewer / critic / 方向反方不请示（常设授权见项目 CLAUDE.md）。
+> 回报里「已经定的」和「没敲定的」分开写；没敲定的不写成决定。
 
 ```markdown
 ## Model (REQUIRED)
 <默认继承会话模型。例外：浏览器自动化 / 网页抓取类派发必须降级 Sonnet 或更低
-（token 失控实测多次）。裁判永不弱于产出方；方向反方用最强可用模型。>
+（token 失控实测多次）。裁判永不弱于产出方；方向反方用最强可用模型。评审与反方别家模型优先：
+有第二个模型家族可用就用它——Codex 走 `<toolkit>/tools/codex_review.py`（toolkit 路径读
+`~/.claude/my-work-skill.toolkit-path`；只读、默认断网、开跑前读周额度，同时只跑一个）。>
 
 ## Objective (REQUIRED)
 <一个任务，一个产出。不是两个。>
@@ -29,24 +32,34 @@
 - 失败时：返回 tried / observed / hypothesis；同一失败最多 2 次尝试后停下报告。
 ```
 
-## Reviewer 变体（gate 评审，代码收尾）
+## Reviewer 变体（触发表第 2、3 行的独立评审；对象是代码或文稿）
 
-- fresh-context：只给代码 diff + change 文件 + spec diff（与 critic 同一条命令：`git diff <BASE> -- <Spec 改动列出的文件>`，BASE 读 change 文件头部）
-  + 评审标准，**不给**产生代码的推理过程。就地删掉的 scenario 是 spec diff 里的 `-` 行，要看。
-- 每条 finding 标注：[blocking] = 违反 spec / 契约，或真实缺陷（正确性 / 资源泄漏 /
-  数据丢失 / 安全）——必修，架构 / 质量视角发现的真实缺陷同样是 [blocking]；
-  [nit] = 风格与「可以更好」——记录不追（防评审驱动的过度工程）。
+- 什么时候派、为哪件事：change-loop §4 触发表。评的是**自上次评审以来的累计改动**（基线 = 上一条「评审到 `<hash>`」，
+  没有就用 BASE），按结果评，不按片评；改动太大按模块分开各派一次。
+- fresh-context：只给 diff + change 文件 + spec diff（与 critic 同一条命令：`git diff <BASE> -- <Spec 改动列出的文件>`，BASE 读 change 文件头部）
+  + 评审标准，**不给**产生它的推理过程。就地删掉的 scenario 是 spec diff 里的 `-` 行，要看。
+- 每条 finding 标注。**[blocking]（必修）只限这四种，并且说得出怎么触发**：会让结论、名单、放行算错；与人的原话
+  矛盾；数字或引用错；丢数据、越权、崩溃。其余一律 **[limit]（已知限度）**——记录不修（防评审驱动的过度工程）。
+- **要近邻输入**：每条 [blocking] 附一个具体的近邻输入——和已测过的输入只差一点、却会让结果算错的那个（文稿里：和已
+  核对的那句只差一处、却对不回来源的那句）。给不出触发它的输入或步骤，就降为 [limit]。
 - 两条具名任务：挑 3 条最强断言，在粘回的输出里找反证；对同样 3 条回答
   「支撑它的实测覆盖范围是否等于断言范围」——问的是范围，不是有无输出。
+- 认为某个测试可能不会红，点名那个测试——主循环只对被点名的做变异。
 - 多视角时分开派发、不共享结论；单 reviewer 时必核 Verify 命令是否真覆盖 Outcome 与 scenarios
   ——弱验证是最大漏风口。
+- **最多送审两轮**：第二轮只给第一轮必修项的修复与它改到的路径。两轮后还剩的由主循环处理（说得出触发路径的照修并用
+  针对性测试自证，其余记已知限度），不再送审。
 - 多 reviewer 结论冲突：原话并列记入契约，由主循环裁定并记 `Decided:`；属方向 / 钱 / 时间 /
   找谁的才交人。冲突点通常正是 spec 的真模糊处。
+
+对外文字的读者（触发表第 1 行）：一个没看过过程的 fresh-context 读者，只给要发出去的那份东西和它的收件人是谁；
+回报读不懂的、对不上的、会被误读的地方，不改稿。
 
 ## Spec critic 变体（spec 成文后、进循环前）
 
 只给 change 文件 + 主 spec 的 diff（`git diff <BASE> -- <Spec 改动列出的文件>`，BASE 读 change 文件头部那一行）
-+ 代码库只读权限，不给 brainstorm 过程。立场：默认找问题；报 PASS 前先写你试过怎么打它。逐条 yes/no：
++ 代码库只读权限，不给 brainstorm 过程。立场：默认找问题；报 PASS 前先写你试过怎么打它。[blocking] 的标准与
+送审两轮的上限同 Reviewer 变体。逐条 yes/no：
 
 1. 意图三向覆盖：Why 每件事 ↔ spec diff 里的 Requirement / Decision ↔ Tasks，缺一列出。
 2. 对既有代码的每个假设——去读代码核实，不信 change 文件的转述（最常见的漏）。

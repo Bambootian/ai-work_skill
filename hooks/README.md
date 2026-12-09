@@ -25,11 +25,12 @@ project-bootstrap Step 3）：工具事件下模型看得见的只有 JSON `hook
 |---|---|---|---|
 | `block-unsafe-test-commands-TEMPLATE.ps1` | PreToolUse / `Bash\|PowerShell` | 1 | 阻断裸跑测试命令（无 filter、无 escape var）；填空后去掉 `-TEMPLATE` |
 | `warn-destructive-git.ps1` | PreToolUse / `Bash\|PowerShell` | 2 | `reset --hard` / `push -f` / `checkout .` / `restore .` / `clean -f` / `branch -D` 提醒 |
-| `warn-backlog-size.ps1` | PostToolUse / `Write\|Edit\|Bash\|PowerShell` | 2 | backlog.md > 8KB → exit 2 提醒搬内容 |
 
 `warn-apply-phase`（v3）已在 v5 切除（FIELD-LOG 2026-08-14 ablation 台账）；`block-replaced-skills`、
 `block-superpowers-specs-dir` 随 superpowers 插件退役于 v6.1，`warn-route-before-opsx` 随 OpenSpec 退役于 v7.0
-（matcher 无对象；路由两行写在 change 文件头部）——FIELD-LOG 2026-10-15；旧项目里的注册留着无害。
+（matcher 无对象；路由两行写在 change 文件头部）——FIELD-LOG 2026-10-15；这三类旧注册留着无害。
+`warn-backlog-size` 随 backlog 的 8 KB 上限退役于 v7.1（FIELD-LOG 2026-12-09：两个项目一个月里为守这条线查了 495 次
+大小、提醒触发 449 次）——**这一个的旧注册要注销并删掉项目里的脚本副本**：留着它会继续按 8 KB 提醒。
 
 ## 注册（`.claude/settings.json`，MERGE 不覆盖）
 
@@ -40,10 +41,6 @@ project-bootstrap Step 3）：工具事件下模型看得见的只有 JSON `hook
       { "matcher": "Bash|PowerShell", "hooks": [
         { "type": "command", "command": "powershell -NoProfile -File \"$CLAUDE_PROJECT_DIR/.claude/scripts/warn-destructive-git.ps1\"" },
         { "type": "command", "command": "powershell -NoProfile -File \"$CLAUDE_PROJECT_DIR/.claude/scripts/block-unsafe-test-commands.ps1\"" } ] }
-    ],
-    "PostToolUse": [
-      { "matcher": "Write|Edit|Bash|PowerShell", "hooks": [
-        { "type": "command", "command": "powershell -NoProfile -File \"$CLAUDE_PROJECT_DIR/.claude/scripts/warn-backlog-size.ps1\"" } ] }
     ]
   }
 }
@@ -56,7 +53,7 @@ PowerShell，只写 `Bash` 根本不触发，hook 静默失效）。
 hook 的工作目录**跟着工具当前的 cwd 走**，不是项目根：会话里一旦 `cd` 进子目录，
 `.claude/scripts/x.ps1` 就解析到 `<子目录>/.claude/scripts/`，PowerShell 报
 `The argument '...' to the -File parameter does not exist`。它是 non-blocking 的，所以表现为刷屏噪音——
-**真实后果是守卫在子目录里静默失效**：destructive-git 拦不住，backlog-size 不响，而这恰恰是干活最深、
+**真实后果是守卫在子目录里静默失效**：destructive-git 拦不住，而这恰恰是干活最深、
 最需要守卫的时候。探针实测 `cwd=/e/proj/runs/n2-01 dir=[E:/opc_project/new-review-create]`：
 变量由 Claude Code 在 hook 执行时注入，值用正斜杠，故 `"$CLAUDE_PROJECT_DIR/.claude/..."` 拼接安全；
 外层引号不能省，否则含空格的项目路径会被拆成多个参数。
@@ -121,9 +118,6 @@ $p = Start-Process -FilePath cmd -ArgumentList '/c', "chcp 936 >nul & powershell
 |---|---|---|
 | warn-destructive-git | `{"tool_input":{"command":"git reset --hard HEAD~1"}}` | 一行 JSON additionalContext，exit 0 |
 | | `{"tool_input":{"command":"git status"}}` | 静默，exit 0 |
-| warn-backlog-size | 超 8KB 的 backlog.md（路径与内容含中文） | stderr，exit 2 |
-| | 小 backlog.md / 其他文件 | 静默，exit 0 |
-| | 载荷带 `cwd` 字段、命令提到 backlog.md、该目录下的超标（`{"cwd":"<dir>","tool_input":{"command":"cat backlog.md"}}`；脚本读的是载荷的 cwd，不是进程工作目录） | exit 2 |
 | block-unsafe-test-commands | 裸 `<TEST_CMD>` | exit 2 |
 | | `<TEST_CMD> <SAFE_FILTER_EXAMPLE>` | exit 0 |
 | | `<ESCAPE_VAR>=1 <TEST_CMD>` 与 `$env:<ESCAPE_VAR>=1; <TEST_CMD>` | exit 0 |
@@ -133,8 +127,7 @@ $p = Start-Process -FilePath cmd -ArgumentList '/c', "chcp 936 >nul & powershell
 
 hook 挂载后在会话里真跑一次被拦的命令确认 matcher 生效：echo 只证明脚本对，不证明挂对了 tool。
 settings.json 的改动当场生效，不用重启（zd-tool 实测：PostToolUse 挂上后下一次调用就响），
-所以这一步可以立刻做。warn-backlog-size 的真跑：备份 backlog.md 到 scratchpad → 用 Write 追加
-9KB 中文 → 应出现 PostToolUse 提醒 → 从备份恢复并 cmp 一致。
+所以这一步可以立刻做。
 
 **已知误报**（命令文本里的字面量也命中）：warn-destructive-git 对写 fixture / 生成文档里的
 `git reset --hard` 字样响，Tier 2 无害，不改；**block-unsafe-test-commands 是 Tier 1，同形误报会

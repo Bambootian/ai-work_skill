@@ -1,6 +1,6 @@
 ---
 name: project-bootstrap
-description: Use when starting a new project with this workflow (立项 / 新项目 / kick off a project), deploying or updating the toolkit's skills and hooks on a machine or in a project (部署工作流), migrating a v3/v4/v5.x/v6.x project to the current version (including slimming an oversized backlog.md, re-deploying hooks from the toolkit's hooks/ directory, retiring OpenSpec generated files), or when Session Start finds the project's Toolkit version differing from ~/.claude/my-work-skill.toolkit-version, the project CLAUDE.md missing its North Star section, or backlog.md missing / lacking Now and 主线 sections.
+description: Use when starting a new project with this workflow (立项 / 新项目 / kick off a project), deploying or updating the toolkit's skills and hooks on a machine or in a project (部署工作流), migrating a v3/v4/v5.x/v6.x/v7.0 project to the current version (including re-deploying or unregistering hooks from the toolkit's hooks/ directory, retiring OpenSpec generated files), or when Session Start finds the project's Toolkit version differing from ~/.claude/my-work-skill.toolkit-version, the project CLAUDE.md missing its North Star section, or backlog.md missing / lacking Now and 主线 sections.
 ---
 
 # Project Bootstrap
@@ -35,9 +35,10 @@ AI 执行、人定方向：人只回答属于人的 brainstorm 问题（谁 / �
 - North Star 段三要素：谁通过这个项目得到什么（一句话）+ 可观察成功判据 + anti-scope
   （当前阶段只写在 backlog Now，不进 North Star——两处必不一致）
 - **主线路径**：格式见 `templates/backlog.md` 主线段——从零到成功判据的有序步骤，每步标解锁哪条
-  判据；外部事件（专家回信、新版本样本）也是步骤，带到期日或 kill 线
+  判据与预估卡数；外部事件（专家回信、新版本样本）也是步骤，带到期日或 kill 线
 - **项目参数**（常设偏好，定一次）：资源停止线、花钱上限、大投入门槛、第二反方；拿不到写「无」或
   「待定 <date>」进 Now 悬而未决，不编
+- **对外与花钱关口**：这个项目里什么算发给外人或公开、什么算花真钱或长跑（没有写「无」）
 - 规模：小型（R0 / R1 为主，无能力主 spec）vs 中型（有能力主 spec：`docs/specs/<cap>/spec.md`）
 - Stack、build/test 命令、test filter flags、运行须知；heavy tests？（单测 >200MB 内存 / 外部依赖 /
   e2e）→ 喂 Step 3
@@ -45,7 +46,7 @@ AI 执行、人定方向：人只回答属于人的 brainstorm 问题（谁 / �
 ## Step 2 — 回填（AI 起草 → 人确认 North Star 与主线 → commit）
 
 1. `CLAUDE.md` 从 toolkit 的 `templates/CLAUDE.md` 起草：North Star 段填 brainstorm 结果，Stack 段填
-   命令与项目参数，Toolkit 行填 clone 路径与 `<toolkit>/VERSION`。
+   命令与项目参数，关口段填对外与花钱的具体所指，Toolkit 行填 clone 路径与 `<toolkit>/VERSION`。
 2. `backlog.md` 从 `templates/backlog.md` 起草（所有规模）：主线段填 brainstorm 的路径，Now 指向第 1 步。
 3. 中型：建 `docs/specs/`、`docs/changes/archive/`、`docs/retros/`；每个起步能力一份
    `docs/specs/<cap>/spec.md`（四段：`# <cap> Specification` / `## Purpose` 2–3 句不留占位 / `## Requirements`
@@ -95,18 +96,26 @@ settings.json 里命令类 matcher 必须 `Bash|PowerShell`，路径必须走 `$
   ⑤ backlog Now 悬而未决加「v7.0 迁移 commit 待确认」；删除清单进首份里程碑汇总 ②。
   ⑥ 小项目（无主 spec）：做 ① 的 settings.json / route 脚本两句与 ②③⑤。
   机器级：基线记完后 `npm uninstall -g @fission-ai/openspec`（用户 2026-10-15 裁定）；此后不再 `openspec update`。
+- **v7.0 → v7.1**（检查跟着事件走；规则都在 skill 里，项目侧只有四处）：
+  ① settings.json 注销 `warn-backlog-size`（PostToolUse 那一块若只剩它就整块删），删 `.claude/scripts/warn-backlog-size.ps1`
+  ——留着会继续按 8 KB 提醒。
+  ② CLAUDE.md：Stack 之后加「对外与花钱关口」段（对照 `templates/CLAUDE.md`；这个项目里什么算发给外人、什么算花真钱
+  或长跑，从 decisions、最近两份汇总和项目参数读出起草，拿不准的写进 Now 悬而未决交人确认）；Session Start 的「读 Loop
+  Contract」改成「读 Loop Contract 与接手段」；Enforcement 行去掉 backlog-size；项目自加的「每个 change 至少一个 reviewer」
+  「免跑要写理由」「backlog 超 8KB 先瘦身」一类句子删掉（旧规则会压过新 skill），删除清单进首份里程碑汇总 ②；Toolkit 行 v7.1。
+  ③ backlog.md 头部句对照模板替换（去掉 8KB 与 hook；Now 只在主线位置变时改）；主线行不补预估卡数，下次拆步时再写。
+  ④ 在途 change 按旧格式收尾（头部 `Critic:` / `Gate:` 两行照旧）；新 change 起用 `templates/change.md`（`Checks:` 行、接手段）。
 
 ## Step 3 — Hooks（此时 stack 已知）
 
-源码：toolkit `hooks/`（3 个脚本 + README：原则、settings.json 注册片段、heavy-test Day-1 四问、echo
+源码：toolkit `hooks/`（2 个脚本 + README：原则、settings.json 注册片段、heavy-test Day-1 四问、echo
 用例表）。复制到 `.claude/scripts/` + 注册进 `.claude/settings.json`，**MERGE 不覆盖**（别的工具也在
 里面注册 hooks：先读、再加、再验 JSON）。写法法则（可见性：JSON `additionalContext` 或 exit 2 + stderr；
 编码：脚本 ASCII、stdin / stdout / stderr 都 UTF-8、坏 JSON exit 1）`hooks/` 已满足，原样复制。
 
-部署清单（3 个）：`block-unsafe-test-commands`（heavy-test）走 hooks/README 的 Day-1 四问填三个占位符
+部署清单（2 个）：`block-unsafe-test-commands`（heavy-test）走 hooks/README 的 Day-1 四问填三个占位符
 并去掉 `-TEMPLATE`——「暂无重测试」与「裸命令已由配置默认安全」都是合法答案，落点 CLAUDE.md Stack
-一行 + backlog 支线一行，之后不重问；`warn-destructive-git`（Tier 2）；`warn-backlog-size`（`PostToolUse`，
-matcher `Write|Edit|Bash|PowerShell`）。测试命令纪律写进 CLAUDE.md Stack。
+一行 + backlog 支线一行，之后不重问；`warn-destructive-git`（Tier 2）。测试命令纪律写进 CLAUDE.md Stack。
 
 每个部署的脚本跑 hooks/README 用例表里的 echo 用例并粘贴输出——**没 echo 测过的 hook 不算部署**。
 配方照 hooks/README「Echo 用例」：在独立隐藏控制台里跑、读 `$p.ExitCode`、in.json 无 BOM UTF-8 含中文。
