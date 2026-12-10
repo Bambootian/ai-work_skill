@@ -1,6 +1,6 @@
 ---
 name: project-bootstrap
-description: Use when starting a new project with this workflow (立项 / 新项目 / kick off a project), deploying or updating the toolkit's skills and hooks on a machine or in a project (部署工作流), migrating a v3/v4/v5.x/v6.x/v7.0 project to the current version (including re-deploying or unregistering hooks from the toolkit's hooks/ directory, retiring OpenSpec generated files), or when Session Start finds the project's Toolkit version differing from ~/.claude/my-work-skill.toolkit-version, the project CLAUDE.md missing its North Star section, or backlog.md missing / lacking Now and 主线 sections.
+description: Use when starting a new project with this workflow (立项 / 新项目 / kick off a project), deploying or updating the toolkit's skills and hooks on a machine or in a project (部署工作流), migrating a v3/v4/v5.x/v6.x/v7.0/v7.1 project to the current version (including re-deploying or unregistering hooks from the toolkit's hooks/ directory, retiring OpenSpec generated files), or when Session Start finds the project's Toolkit version differing from ~/.claude/my-work-skill.toolkit-version, the project CLAUDE.md missing its North Star section, or backlog.md missing / lacking Now and 主线 sections.
 ---
 
 # Project Bootstrap
@@ -21,10 +21,15 @@ AI 执行、人定方向：人只回答属于人的 brainstorm 问题（谁 / �
    skill 副本一律删除，只留用户级一份。复制完把 `<toolkit>/VERSION` 写入
    `~/.claude/my-work-skill.toolkit-version`——机器上部署的是哪版的唯一记录。**这一步在任何项目里跑都会
    升级机器级 skill，其他项目下次 Session Start 会因版本不等被要求迁移——这是设计，不是事故。**
-3. 没有外部前置。superpowers 插件（v6.1）与 OpenSpec CLI（v7.0）都已退役：装着也无妨，但前者的
+3. **上下文到线提醒（机器级 hook，v7.2）**：复制 `<toolkit>/hooks/context-line.ps1` → `~/.claude/scripts/context-line.ps1`，
+   在**用户级** `~/.claude/settings.json` 注册 PostToolUse（matcher `Bash|PowerShell`，命令里写解析后的绝对路径，MERGE 不
+   覆盖，片段与 echo 用例见 hooks/README）。线默认 50 万 token，是用户定的换会话线（change-loop §6）；机器上主要用
+   200k 窗口的模型时注册处加 `-Line 100000`。它只注册这一处，不进各项目的 settings.json。
+4. 没有外部前置。superpowers 插件（v6.1）与 OpenSpec CLI（v7.0）都已退役：装着也无妨，但前者的
    SessionStart 法条式注入会压低输出，后者的 `openspec update` 会把 29 处「等用户」的生成 skill 重新塞回项目。
 
-机器已是最新（路径文件在、skills 与 toolkit 一致、无死目录、标记文件 = VERSION）→ 一行说明，继续。
+机器已是最新（路径文件在、skills 与 toolkit 一致、无死目录、标记文件 = VERSION、到线提醒已注册且脚本与 toolkit 一致）→
+一行说明，继续。
 
 ## Step 1 — 立项 brainstorm
 
@@ -110,11 +115,17 @@ settings.json 里命令类 matcher 必须 `Bash|PowerShell`，路径必须走 `$
   ⑤ 在途 change 按旧格式收尾（头部 `Critic:` / `Gate:` 两行照旧）；新 change 起用 `templates/change.md`（`Checks:` 行、接手段）。
   归档里逐项目抄的评审脚本副本是历史，不动；以后的评审用工具包的 `tools/codex_review.py`。迁移后各范围都还没有
   `Reviewed:` 记录，第一次评审按现状全文评。
+- **v7.1 → v7.2**（检查挂在事件上、全套测试有了节奏、上下文到线交接；项目文件格式没变，项目侧只有三处）：
+  ① 在途卡逐张看还没勾的 task：只剩「评审」、而那次评审对应的事件在卡外（以后的真跑、交付、第一次真用）→ 把它挪成
+  backlog Now「悬而未决」的一行 `欠检查：<事件> 之前｜第 n 行｜<范围>｜<盯什么>`，卡照 change-loop §5 收（Verify 绿就是
+  DONE）；同一事件上的几条合成一行。还有真活没做完的卡（等数据填的材料、没核的读数）留着，只把评审那一项挪走。
+  ② 在途卡 Verify 里当例行项写的「全套」不再逐卡跑：收卡看改动路径上的测试；全套留到真跑、部署、交付、会话收尾之前。
+  ③ Toolkit 行 v7.2。机器级的到线提醒由 Step 0 第 3 项装，项目里不注册。
 
 ## Step 3 — Hooks（此时 stack 已知）
 
-源码：toolkit `hooks/`（2 个脚本 + README：原则、settings.json 注册片段、heavy-test Day-1 四问、echo
-用例表）。复制到 `.claude/scripts/` + 注册进 `.claude/settings.json`，**MERGE 不覆盖**（别的工具也在
+源码：toolkit `hooks/`（2 个项目级脚本 + 机器级的 context-line（Step 0 装，不在这一步）+ README：原则、settings.json
+注册片段、heavy-test Day-1 四问、echo 用例表）。复制到 `.claude/scripts/` + 注册进 `.claude/settings.json`，**MERGE 不覆盖**（别的工具也在
 里面注册 hooks：先读、再加、再验 JSON）。写法法则（可见性：JSON `additionalContext` 或 exit 2 + stderr；
 编码：脚本 ASCII、stdin / stdout / stderr 都 UTF-8、坏 JSON exit 1）`hooks/` 已满足，原样复制。
 

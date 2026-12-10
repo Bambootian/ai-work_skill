@@ -41,4 +41,5 @@ change（`<changes dir>/*/change.md`，或根 SPEC.md）；有则读 Loop Contra
   的 opt-in 不适用于单个 subagent）——不请示；派不出去 → 报原因、标 ungated，不在本会话 inline 替代
 
 ## Enforcement
-hooks 见 .claude/settings.json（heavy-test / destructive-git，由 project-bootstrap 部署）
+hooks 见 .claude/settings.json（heavy-test / destructive-git，由 project-bootstrap 部署）；上下文到线提醒是机器级的
+（`~/.claude/settings.json`，project-bootstrap Step 0）

@@ -7,11 +7,11 @@ BASE: <路由时的 HEAD 短 hash——spec diff / WITHDRAWN / 归档后复原�
 
 ## Loop Contract
 - Outcome: <做完后谁能观察到什么不同——操作者还是 North Star 用户，注明；不用代号>
-- Verify: <具名命令 + 期望输出。"测试通过"四个字无效>
+- Verify: <具名命令 + 期望输出。"测试通过"四个字无效；写改动路径上的测试，全套不当例行项>
 - Budget: <max 天数>
-- Exit: DONE（Verify 全绿 + Outcome 落地；触发了的检查没跑成 → DONE-ungated）| BLOCKED（blockers 附后）| SPLIT（拆分方案）
+- Exit: DONE（Verify 全绿 + Outcome 落地；卡内到点的检查没跑成 → DONE-ungated）| BLOCKED（blockers 附后）| SPLIT（拆分方案）
 - Decided: <可选；你替人定的事，一句一条，带决定账本的编号；难撤回（改数据契约 / 改配置身份 / 已外发 / 已花钱）标 ⚠>
-- Checks: <change-loop 触发表第几行 — 为哪件事、在什么时机跑；一行一条；没有写「无」>
+- Checks: <只写事件就发生在本卡里的检查：change-loop 触发表第几行 — 为哪个事件；一行一条；事件在卡外的（以后的真跑、交付）不写这里，收卡时在 backlog Now 记「欠检查」；没有写「无」>
 
 ## Why
 <≤10 行人话：问题、为什么现在、谁能观察到什么不同>
@@ -37,6 +37,7 @@ BASE: <路由时的 HEAD 短 hash——spec diff / WITHDRAWN / 归档后复原�
 <可选：≥3 阶段且带分支 / 重试 / 多执行方才画，mermaid；顺序本身是契约时画在主 spec 那条 Requirement 里，这里不画>
 
 ## Tasks
+<评审和全套测试不写成 task：评审跟着事件走，全套只在真跑、部署、交付、会话收尾之前跑>
 - [ ] 1.1 <任务> — 验证：<命令 → 期望输出>
 
 ## 接手
@@ -49,4 +50,4 @@ BASE: <路由时的 HEAD 短 hash——spec diff / WITHDRAWN / 归档后复原�
 <失败注记 append：task id + tried / observed / hypothesis>
 
 ## Close
-<append：每条 Verify 真输出 / Outcome 一行 / Checks 结果行（跑了第几行、各评了哪个范围、几轮、必修与已知限度条数；抄各轮提交正文里的记录）/ Decided 聚合 / 出口态 / 读数；归档后订正追加于此>
+<append：每条 Verify 真输出 / Outcome 一行 / Checks 结果行（卡内跑了第几行、各评了哪个范围、几轮、必修与已知限度条数；抄各轮提交正文里的记录；事件在卡外的写「欠检查已记 Now」）/ Decided 聚合 / 出口态 / 读数；归档后订正追加于此>

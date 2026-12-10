@@ -25,6 +25,7 @@ project-bootstrap Step 3）：工具事件下模型看得见的只有 JSON `hook
 |---|---|---|---|
 | `block-unsafe-test-commands-TEMPLATE.ps1` | PreToolUse / `Bash\|PowerShell` | 1 | 阻断裸跑测试命令（无 filter、无 escape var）；填空后去掉 `-TEMPLATE` |
 | `warn-destructive-git.ps1` | PreToolUse / `Bash\|PowerShell` | 2 | `reset --hard` / `push -f` / `checkout .` / `restore .` / `clean -f` / `branch -D` 提醒 |
+| `context-line.ps1`（**机器级**，v7.2） | PostToolUse / `Bash\|PowerShell` | 2 | 每次 `git commit` 之后读会话日志里主线最近一次回应的用量（输入 + 缓存读 + 缓存写），过线（默认 50 万 token）就提醒模型找安全停点、交接、停下；线以下和其他命令静默 |
 
 `warn-apply-phase`（v3）已在 v5 切除（FIELD-LOG 2026-08-14 ablation 台账）；`block-replaced-skills`、
 `block-superpowers-specs-dir` 随 superpowers 插件退役于 v6.1，`warn-route-before-opsx` 随 OpenSpec 退役于 v7.0
@@ -57,6 +58,34 @@ hook 的工作目录**跟着工具当前的 cwd 走**，不是项目根：会话
 最需要守卫的时候。探针实测 `cwd=/e/proj/runs/n2-01 dir=[E:/opc_project/new-review-create]`：
 变量由 Claude Code 在 hook 执行时注入，值用正斜杠，故 `"$CLAUDE_PROJECT_DIR/.claude/..."` 拼接安全；
 外层引号不能省，否则含空格的项目路径会被拆成多个参数。
+
+## 上下文到线提醒（context-line，机器级）
+
+模型看不到自己用了多少上下文（Claude Code 文档 2026-12-10 核对：用量只给状态栏和 `/context`），所以「到一半就交接」
+写在文本里不会起作用。这个 hook 是它唯一的信号。规则本身在 change-loop §6：收到提醒先判断此刻适不适合停，不适合就只
+往前推到最近的安全点——是否停、停在哪由模型判断，hook 只报数。
+
+注册在**用户级** `~/.claude/settings.json`（一台机器一处，所有项目的会话都生效；project-bootstrap Step 0 第 3 项）。
+脚本是副本，放 `~/.claude/scripts/`；命令里写解析后的绝对路径（用户级注册没有 `$CLAUDE_PROJECT_DIR` 可用）：
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      { "matcher": "Bash|PowerShell", "hooks": [
+        { "type": "command", "command": "powershell -NoProfile -File \"C:/Users/<you>/.claude/scripts/context-line.ps1\"", "timeout": 10 } ] }
+    ]
+  }
+}
+```
+
+- 线是绝对 token 数，默认 500000（1M 窗口的一半）；命令末尾加 `-Line <n>` 改。hook 不知道模型的窗口多大。
+- 只在提交之后量：提交是这套流程的自然断点，两次提交之间就是做到一半，本来也不该停。代价是一段长时间不提交的
+  工作不会被提醒。
+- 每次 Bash / PowerShell 调用多约 0.2 秒（起一个 PowerShell 并读 stdin；2026-12-10 本机实测 220–270 毫秒）。
+- 读的是会话日志 JSONL 里 `message.usage` 的三个字段，这个格式**没有官方文档**（求和公式与状态栏文档里
+  `total_input_tokens` 的定义一致）。Claude Code 升级后跑一次下面的 echo 用例；读不到用量时它静默，不报错。
+- 子代理里的提交不提醒（stdin 带 `agent_id`）；日志只读最后 2 MB。
 
 ## Heavy-test（block-unsafe-test-commands）
 
@@ -123,6 +152,10 @@ $p = Start-Process -FilePath cmd -ArgumentList '/c', "chcp 936 >nul & powershell
 | | `<ESCAPE_VAR>=1 <TEST_CMD>` 与 `$env:<ESCAPE_VAR>=1; <TEST_CMD>` | exit 0 |
 | | 非测试命令 | exit 0 |
 | | **日常真正敲的完整形式**（如 `python -m pytest`） | exit 2；得 0 = SAFE_FILTER 匹配到了 runner 之前的参数，hook 已失效 |
+| context-line | `{"tool_input":{"command":"cd x && git commit -m y"},"transcript_path":"<一份峰值过线的真实会话日志>"}` | 一行 JSON additionalContext，里面的 k 数与该日志最后一次用量相符，exit 0 |
+| | 同上，`transcript_path` 换成没过线的日志 | 静默，exit 0；命令末尾加 `-Line 1000` 再跑 → 有提醒 |
+| | `git status`、`git log --oneline \| grep commit` | 静默，exit 0 |
+| | 带 `"agent_id":"a1"` 的提交；`transcript_path` 缺失或文件不存在 | 静默，exit 0 |
 | 所有 hook | 坏 JSON | stderr，exit 1 |
 
 hook 挂载后在会话里真跑一次被拦的命令确认 matcher 生效：echo 只证明脚本对，不证明挂对了 tool。
@@ -137,7 +170,7 @@ settings.json 的改动当场生效，不用重启（zd-tool 实测：PostToolUs
 ## 不做 hook 的约束
 
 评审必须 subagent（hook 分不清主 session 与 subagent）、commit message 格式（因项目而异）、
-checkpoint 时机：都留在文本层。TDD 先测后码的顺序与「外部 API 先验证」已于 v6 从文本层切除
+checkpoint 时机：都留在文本层（v7.2 起例外一处：上下文到线由 context-line 报数，停不停仍由文本层的规则判断）。TDD 先测后码的顺序与「外部 API 先验证」已于 v6 从文本层切除
 （ablation 台账 FIELD-LOG 2026-10-15，复发才回装；外部库实查仍在 spec critic 第 3 条）。
 
 ## 扩展
