@@ -103,7 +103,7 @@ PostToolUse）下模型看得见的是 JSON `additionalContext` 或 exit 2 + std
 **接口与兼容承诺**（机器级 skill 与项目文件之间的契约；minor 版本内只增不改不删，要改或删 =
 major + 迁移段。在途 change 跨版本安全的前提就是这张表：状态在文件里，新 skill 接旧契约）
 
-| 接口 | 内容（v7.2） |
+| 接口 | 内容（v7.3） |
 |---|---|
 | CLAUDE.md 段名 | North Star / Stack & Conventions（含项目参数行）/ 对外与花钱关口（v7.1 新增）/ Toolkit（含 `版本:` 行）/ Session Start / Hard Rules / Enforcement |
 | backlog.md 段名 | Now（三字段：主线位置 / 下一步 / 悬而未决；v7.1 起只在主线位置变时改，在途细节在 change 的接手段；v7.2 起「欠检查」行记在悬而未决里）/ 主线（行尾可带预估卡数）/ 支线 / Done |
@@ -115,6 +115,16 @@ major + 迁移段。在途 change 跨版本安全的前提就是这张表：状�
 | hooks | `hooks/` 清单、脚本名、matcher（v6.1 退役两个 superpowers 守卫、v7.0 退役 warn-route-before-opsx——清单只减、旧注册留着无害；v7.1 退役 warn-backlog-size，这一个的旧注册要注销；v7.2 新增机器级的 context-line，注册在用户级 settings.json） |
 | 工具 | `<toolkit>/tools/readout.py`（成本读数）、`codex_review.py`（共用评审运行器）；留在 clone 里，经 `~/.claude/my-work-skill.toolkit-path` 找到 |
 | 版本戳 | `VERSION` = tag；项目 Toolkit 行 `版本:`；机器 `~/.claude/my-work-skill.toolkit-version` |
+
+**v7.2 → v7.3**（2026-12-11，能力挂在信号上；FIELD-LOG 同日）
+
+| v7.2 | v7.3 |
+|---|---|
+| 客户端自带的定时、多代理、深推理靠人自己想起来开；启动长跑之后「由人定时来问」 | 能力表（`skills/change-loop/capabilities.md`，六行）：路由时、要停下去等或写交接时、同一个失败第二次出现时对表；命中才提一条 `建议启用：`，带原因（信号加这次的读数）、代价和写好的提示词，人照发或改了再发就是批准；没命中不写 |
+| 归人定的事在汇报里用编号挂着 | 跨过一次交接还没答的，下次人在场时用提问工具成批问（不用提醒，直接用） |
+| 到线提醒只说交接 | 多一句：到线后不在本会话启用任何能力，下一步是等的把写好的提示词放在交接末尾 |
+| 读数脚本不数这些 | 多四个数：人来问「还有什么可做」、建议次数、人发出的能力命令、其中没被提醒过的 |
+| 项目 CLAUDE.md Hard Rules | 多一条「对一下能力表」（常驻，因为续做在途工作的会话常常不加载 skill） |
 
 **v7.1 → v7.2**（2026-12-10，v7.1 上线后第一场会话暴露的三处；FIELD-LOG 同日）
 
@@ -244,6 +254,7 @@ backlog 膨胀的根因是这些内容没有指定的家；记录膨胀的根因
 | 终态、成功判据、anti-scope | CLAUDE.md North Star 段（当前阶段只在 backlog Now） |
 | 运行须知（命令、耗时、机器产物别手改）；项目参数（资源停止线 / 花钱上限 / 大投入门槛 / 第二反方） | CLAUDE.md Stack & Conventions |
 | 主线路径、下一步、触发在望的支线 | backlog.md |
+| 什么信号下提醒人启用客户端自带的能力、提示词怎么代拟 | `skills/change-loop/capabilities.md`（按需读；项目 CLAUDE.md 只留一句指向；静音的行记在项目参数） |
 | session 交接（做到哪 / 下一步 / 没敲定的） | 在途 change 的「接手」段，每到自然断点整段写新；没有在途卡时与主线位置一起写在 backlog.md Now 段（整段覆盖、债务结转） |
 | 留给未来的条件（watch） | 优先：要动的文件头 / Verify 断言 / spec Requirement 下一行；放不下 → `docs/watchlist.md`（同支线行格式，带触发，到期规则同支线） |
 | 能力契约（Requirement + WHEN/THEN Scenario） | `<specs dir>/<cap>/spec.md`，在 change 内就地改；change.md「Spec 改动」只列清单，差异 = git diff |

@@ -27,7 +27,7 @@ my-work-skill/
 ├── tools/                   # 留在 clone 里的两个脚本：readout.py（成本读数，只计数）、codex_review.py（共用的 Codex 只读评审运行器）
 ├── skills/                  # 由 project-bootstrap 部署到 ~/.claude/skills/
 │   ├── project-bootstrap/   # 部署 + 立项：装 skills、brainstorm、回填、hooks、迁移
-│   ├── change-loop/         # 核心：路由（直办 / 探索 / 建造）+ 契约循环 + 检查触发表（含 dispatch-prompt.md：派发 / reviewer / spec critic / 方向反方）
+│   ├── change-loop/         # 核心：路由（直办 / 探索 / 建造）+ 契约循环 + 检查触发表（含 dispatch-prompt.md：派发 / reviewer / spec critic / 方向反方；capabilities.md：能力表）
 │   └── value-review/        # 里程碑汇总（写给人，含成本读数与减法）+ project review（板块收官）+ 方向反方的触发与并排表
 └── templates/
     ├── CLAUDE.md            # 项目模板（含 North Star 段、对外与花钱关口、常设授权）
@@ -60,6 +60,7 @@ my-work-skill/
 
 | tag | 日期 | 内容 |
 |---|---|---|
+| v7.3 | 2026-12-11 | 能力挂在信号上：新增能力表（`skills/change-loop/capabilities.md`）——客户端自带的定时现查、做到判据成立、固定分工的并行、要商量的并行、打破再修、同族评审顶上，各有看得见的信号；命中才提一条 `建议启用：`，带原因、代价和写好的提示词，人照发就是批准，没命中不写；防滥提与防漏提的规则各一组；到线提醒与读数脚本配套；项目 CLAUDE.md 多一条常驻指向（迁移段 v7.2 → v7.3） |
 | v7.2 | 2026-12-10 | v7.1 上线第一天的三处修补（同日部署到机器；项目在下次开会话时自动迁移）：检查挂在事件上、不挂在卡上（卡 Verify 绿了就收，事件没到的记 Now「欠检查」，同一事件一次评审；说不出具体事件就不跑）；绿 = 改动路径上的测试，全套只在真跑 / 部署 / 交付 / 会话收尾之前；上下文过 50 万 token 由机器级 hook `context-line` 在提交后提醒，判断后找安全停点交接、请人换会话；直办门槛改为「没改接口、数据格式、预登记口径」，卡的粒度写明（以前十几个 change 的一块），逐件路由；内核第 10 句补到线例外 |
 | v7.1 | 2026-12-09 | 检查跟着事件走（v8 设计第一步，只改规则；同日部署到机器并迁移小分子、new_review_create 两个项目）：触发表六行取代「每个 change 至少一个 reviewer」；直办 / 探索；一张卡 = 一个看得见的结果；评审四条收敛（先说为哪件事、必修标准、最多两轮、返工只重跑改动路径）；断点写新交接后接着做，没敲定的不写成决定；backlog 去掉 8 KB 上限，hooks 3→2；机械信号 c；汇总加成本读数与减法、删末行追问；硬线要指得到出处；新增 `tools/`（读数脚本、共用评审运行器） |
 | v7.0 | 2026-10-15 | change 形态脱离 OpenSpec（major）：一个 change 一个 `change.md`，主 spec 在 change 内就地改、差异 = git diff、归档 = git mv；critic 与 gate 读同一条 spec diff；退役 opsx 生成 skill / validate / archive 合并 / config 注入 / lite schema / route hook（hooks 3）/ OpenSpec CLI；并行前提 worktree-per-change |

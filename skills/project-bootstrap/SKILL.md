@@ -1,6 +1,6 @@
 ---
 name: project-bootstrap
-description: Use when starting a new project with this workflow (立项 / 新项目 / kick off a project), deploying or updating the toolkit's skills and hooks on a machine or in a project (部署工作流), migrating a v3/v4/v5.x/v6.x/v7.0/v7.1 project to the current version (including re-deploying or unregistering hooks from the toolkit's hooks/ directory, retiring OpenSpec generated files), or when Session Start finds the project's Toolkit version differing from ~/.claude/my-work-skill.toolkit-version, the project CLAUDE.md missing its North Star section, or backlog.md missing / lacking Now and 主线 sections.
+description: Use when starting a new project with this workflow (立项 / 新项目 / kick off a project), deploying or updating the toolkit's skills and hooks on a machine or in a project (部署工作流), migrating a v3/v4/v5.x/v6.x/v7.0/v7.1/v7.2 project to the current version (including re-deploying or unregistering hooks from the toolkit's hooks/ directory, retiring OpenSpec generated files), or when Session Start finds the project's Toolkit version differing from ~/.claude/my-work-skill.toolkit-version, the project CLAUDE.md missing its North Star section, or backlog.md missing / lacking Now and 主线 sections.
 ---
 
 # Project Bootstrap
@@ -121,6 +121,10 @@ settings.json 里命令类 matcher 必须 `Bash|PowerShell`，路径必须走 `$
   DONE）；同一事件上的几条合成一行。还有真活没做完的卡（等数据填的材料、没核的读数）留着，只把评审那一项挪走。
   ② 在途卡 Verify 里当例行项写的「全套」不再逐卡跑：收卡看改动路径上的测试；全套留到真跑、部署、交付、会话收尾之前。
   ③ Toolkit 行 v7.2。机器级的到线提醒由 Step 0 第 3 项装，项目里不注册。
+- **v7.2 → v7.3**（能力表：需要时提醒人启用客户端自带的能力，连同写好的提示词；项目侧只有两处）：
+  ① 项目 CLAUDE.md 的 Hard Rules 加模板里「对一下能力表」那一条（照 `templates/CLAUDE.md` 原句）。② Toolkit 行 v7.3。
+  机器级：Step 0 复制 skill 目录时 `capabilities.md` 跟着走；`context-line.ps1` 的提醒多了一句，重新复制并重跑 echo 用例。
+  在途卡和 backlog 不用动。
 
 ## Step 3 — Hooks（此时 stack 已知）
 

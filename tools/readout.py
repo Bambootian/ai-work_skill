@@ -38,6 +38,12 @@ CONTINUE = {"继续", "继续吧", "继续工程吧", "继续工程", "好的继
 TOOLKIT_SKILLS = ("change-loop", "value-review", "project-bootstrap")
 # a shell command that sends something out for review: codex directly, the shared runner, or an old per-project copy
 REVIEW_RUN = ("codex exec", "codex_review.py", "run_review.py", "run_adversary.py")
+# capability reminders (change-loop capabilities.md): the fixed prefix of a reminder, the ways a human switches one on,
+# and the short questions a human asks when nobody is watching the wait for them
+SUGGEST = "建议启用："
+CAP_CMD = re.compile(r"<command-name>/(?:loop|goal|batch|code-review|review)</command-name>")
+CAP_WORDS = ("ultracode", "workflow")
+PULL = ("还有什么", "还有啥", "只剩等", "就等", "没其他", "没有别的", "没别的")
 BIG_CARD = 40 * 1024          # v7.0 red line for one change file
 STEP_CARDS_SIGNAL = 10        # 2 x the default big-investment threshold (5 changes)
 TS = re.compile(r'"timestamp":"(\d{4}-\d{2}-\d{2})')
@@ -195,6 +201,7 @@ def logs_readout(logs, since, until, phrases):
     sessions = compactions = sessions_compacted = size_checks = hook_fired = hook_errors = review_runs = agent_calls = polls = 0
     peaks = []; per_day = collections.Counter(); idle_all = []; skills = collections.Counter()
     cont_total = cont_opening = cont_away = 0; cont_mid = []; phrase_hits = collections.Counter()
+    pulls = 0; sugg_ts = []; cmd_ts = []
     for path in files:
         peak = 0; compact_here = 0; last_assistant = None; seen = False
         with open(path, encoding="utf-8", errors="replace") as fh:
@@ -229,6 +236,8 @@ def logs_readout(logs, since, until, phrases):
                     peak = max(peak, (u.get("input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0)
                                + (u.get("cache_creation_input_tokens") or 0))
                     for b in msg.get("content") if isinstance(msg.get("content"), list) else []:
+                        if isinstance(b, dict) and b.get("type") == "text" and SUGGEST in str(b.get("text", "")):
+                            sugg_ts.append(t)
                         if not isinstance(b, dict) or b.get("type") != "tool_use":
                             continue
                         name = b.get("name"); inp = b.get("input") or {}
@@ -240,8 +249,15 @@ def logs_readout(logs, since, until, phrases):
                             if "wc -c" in cmd and "backlog.md" in cmd: size_checks += 1
                     continue
                 text = human_text(j)
+                if in_window and not j.get("isMeta"):
+                    raw = msg.get("content")
+                    if isinstance(raw, list):
+                        raw = " ".join(str(b.get("text", "")) for b in raw if isinstance(b, dict) and b.get("type") == "text")
+                    if (isinstance(raw, str) and CAP_CMD.search(raw)) or (text and any(w in text.lower() for w in CAP_WORDS)):
+                        cmd_ts.append(t)
                 if text is None or not in_window:
                     continue
+                if len(text) <= 80 and any(p in text for p in PULL): pulls += 1
                 per_day[(j.get("timestamp") or "")[:10]] += 1
                 gap = (t - last_assistant).total_seconds() / 60 if t and last_assistant else None
                 if gap is not None: idle_all.append(gap)
@@ -260,7 +276,12 @@ def logs_readout(logs, since, until, phrases):
     weeks = max(1.0, ((date.fromisoformat(until) - date.fromisoformat(max(since, min(per_day) if per_day else since))).days + 1) / 7)
     def per_week(n):
         return round(n / weeks, 1)
+    day = timedelta(hours=24)
+    unprompted = sum(1 for c in cmd_ts if not any(c and s and timedelta(0) <= c - s <= day for s in sugg_ts))
     return {
+        "waiting_pulls": pulls, "waiting_pulls_per_week": per_week(pulls),
+        "capability_suggestions": len(sugg_ts), "capability_commands": len(cmd_ts),
+        "capability_commands_unprompted": unprompted,
         "log_weeks": round(weeks, 1),
         "bare_continue_mid_per_week": per_week(len(cont_mid)), "bare_continue_opening_per_week": per_week(cont_opening),
         "progress_polls_per_week": per_week(polls), "backlog_size_checks_per_week": per_week(size_checks),
@@ -300,6 +321,10 @@ TRACKED = [
     ("context_peak_median", "会话上下文峰值（中位）", "info"),
     ("progress_polls_per_week", "每周问进度次数", "info"),
     ("bare_continue_opening_per_week", "每周新会话开场的「继续」", "info"),
+    ("waiting_pulls_per_week", "每周人来问「还有什么可做 / 就只剩等」", "down"),
+    ("capability_suggestions", "能力启用建议（「建议启用：」）", "info"),
+    ("capability_commands", "人发出的能力命令", "info"),
+    ("capability_commands_unprompted", "其中此前 24 小时内没有建议的（漏提）", "zero"),
 ]
 WORD = {"down": "该降", "zero": "该归零", "info": "只记"}
 
@@ -337,6 +362,8 @@ def report(r):
           f"会话中途 {g['bare_continue_mid_session']}（之前空等中位 {g['bare_continue_mid_idle_min_median']} 分钟，合计 {g['bare_continue_mid_idle_hours']} 小时）")
     print(f"问进度 {g['progress_polls']} 次｜查 backlog 大小 {g['backlog_size_checks']} 次｜backlog 提醒 hook 触发 {g['backlog_hook_fired']} 次，报错 {g['backlog_hook_errors']} 次")
     print(f"送审（codex exec 或评审运行器的调用）{g['review_runs']} 次（每周 {g['review_runs_per_week']}）｜子代理派发 {g['agent_calls']} 次｜skill 调用 {g['skill_calls']}")
+    print(f"人来问「还有什么可做 / 就只剩等」{g['waiting_pulls']} 次｜能力启用建议 {g['capability_suggestions']} 次"
+          f"｜人发出的能力命令 {g['capability_commands']} 次，其中此前 24 小时内没有建议的 {g['capability_commands_unprompted']} 次")
     if g["phrase_turns"]:
         print(f"含指定短语的人的发言：{g['phrase_turns']}")
 

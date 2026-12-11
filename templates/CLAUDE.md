@@ -34,6 +34,8 @@ change（`<changes dir>/*/change.md`，或根 SPEC.md）；有则读 Loop Contra
 - 不为变绿弱化或删除失败测试；被测行为移除时测试随删并在 commit 写明；动契约（数据格式 /
   CLI 接口 / 预登记口径）先改 spec
 - 不加未被要求的范围
+- 路由时、要停下去等或写交接时，对一下能力表（`~/.claude/skills/change-loop/capabilities.md`）：命中了才提一条
+  `建议启用：`，连同写好的提示词；没命中不写
 - 问人只有四类：方向、钱、时间、找谁 / 对外不可逆；其余自决并记 `Decided:`，难撤回的在里程碑
   汇总里给人否决。决定账本：<`docs/decisions.md` | 项目已有的那本>——每条编号、标人定 / AI 定，人的话逐字记
 - subagent：派发用 dispatch-prompt.md 槽位、约束逐字重述，禁止再派 agent，浏览器 / 抓取类降级
