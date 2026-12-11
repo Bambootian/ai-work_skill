@@ -41,12 +41,15 @@ REVIEW_RUN = ("codex exec", "codex_review.py", "run_review.py", "run_adversary.p
 # capability reminders (change-loop capabilities.md). Literal matches, counts only: a reminder is the fixed prefix at the
 # start of a line; a human switching a capability on is a start command or the opening words of a drafted prompt;
 # the "anything else to do / just waiting?" questions are a few whole phrasings, short turns only.
-SUGGEST = re.compile(r"(?m)^[ \t>]*建议启用：")
+SUGGEST = re.compile(r"(?m)^[ \t]*建议启用：")      # not inside a markdown quote; fenced examples are stripped first
+FENCE = re.compile(r"```.*?```", re.S)
 CAP_CMD = re.compile(r"<command-name>/(loop|goal|batch|code-review)</command-name>(?:\s*<command-message>.*?</command-message>)?"
                      r"(?:\s*<command-args>\s*(?P<args>[^<]*)</command-args>)?", re.S)
 CAP_OFF = re.compile(r"^(clear|stop|off|reset|none|cancel)\b", re.I)
-CAP_START = re.compile(r"^(ultracode\b|用\s*workflow|use a workflow|run a workflow|组一个团队做|这次用同族评审顶上)", re.I)
+CAP_START = re.compile(r"^(ultracode\s*[:：]|用\s*workflow\s*做这件事|use a workflow to\b|run a workflow\b|组一个团队做\s*[:：]"
+                       r"|这次用同族评审顶上\s*[:：])", re.I)
 PULL = re.compile(r"(还有什么|还有啥).{0,8}(做|干)|只剩等|就等.{0,24}(完成|结束|做完|跑完|出结果)|没有?(其他|别的).{0,8}(做|干|活|事)")
+ASKS = re.compile(r"[？?]\s*$|[吗嘛吧呢]\s*[。.！!]?\s*$")   # the turn has to be a question
 BIG_CARD = 40 * 1024          # v7.0 red line for one change file
 STEP_CARDS_SIGNAL = 10        # 2 x the default big-investment threshold (5 changes)
 TS = re.compile(r'"timestamp":"(\d{4}-\d{2}-\d{2})')
@@ -239,7 +242,7 @@ def logs_readout(logs, since, until, phrases):
                     peak = max(peak, (u.get("input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0)
                                + (u.get("cache_creation_input_tokens") or 0))
                     for b in msg.get("content") if isinstance(msg.get("content"), list) else []:
-                        if isinstance(b, dict) and b.get("type") == "text" and SUGGEST.search(str(b.get("text", ""))):
+                        if isinstance(b, dict) and b.get("type") == "text" and SUGGEST.search(FENCE.sub("", str(b.get("text", "")))):
                             suggestions += 1
                         if not isinstance(b, dict) or b.get("type") != "tool_use":
                             continue
@@ -261,7 +264,7 @@ def logs_readout(logs, since, until, phrases):
                         cap_cmds += 1
                 if text is None or not in_window:
                     continue
-                if len(text) <= 80 and PULL.search(text): pulls += 1
+                if len(text) <= 80 and PULL.search(text) and ASKS.search(text): pulls += 1
                 per_day[(j.get("timestamp") or "")[:10]] += 1
                 gap = (t - last_assistant).total_seconds() / 60 if t and last_assistant else None
                 if gap is not None: idle_all.append(gap)

@@ -147,6 +147,8 @@ Architectural Decisions，那里的 ID 就是它的编号。写进契约、配�
 累计改动的基线按范围找：`git log --grep='^Reviewed:' --format=%b | grep '^Reviewed:'` 里**范围盖住这次要评的范围**的最近
 一条，才是这次的基线——记录的是子目录而这次评上级目录，只有那个子目录算评过。**没被任何记录盖住的部分评现状全文，
 不按 diff**。第二轮只看修复，它的记录沿用第一轮的 hash：基线只由看过整个范围的那一轮推进。
+同族模型顶上的那一轮（能力表 E 行）只写 `Reviewed-same-family:`、不写 `Reviewed:`：它不推进基线，别家模型恢复后从
+上一条 `Reviewed:` 补评。
 评审是 fresh-context 的：只给 diff（代码或文稿）+ change 文件 + 同一条 spec diff + 标准，不给
 产生它的推理过程——就地删掉的 scenario 是 diff 里的 `-` 行，要有人看。别家模型用工具包的共用运行器
 `<toolkit>/tools/codex_review.py`（toolkit 路径读 `~/.claude/my-work-skill.toolkit-path`），不往项目里抄副本。
