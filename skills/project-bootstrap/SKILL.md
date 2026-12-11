@@ -22,7 +22,7 @@ AI 执行、人定方向：人只回答属于人的 brainstorm 问题（谁 / �
    `~/.claude/my-work-skill.toolkit-version`——机器上部署的是哪版的唯一记录。**这一步在任何项目里跑都会
    升级机器级 skill，其他项目下次 Session Start 会因版本不等被要求迁移——这是设计，不是事故。**
 3. **上下文到线提醒（机器级 hook，v7.2）**：复制 `<toolkit>/hooks/context-line.ps1` → `~/.claude/scripts/context-line.ps1`，
-   在**用户级** `~/.claude/settings.json` 注册 PostToolUse（matcher `Bash|PowerShell`，命令里写解析后的绝对路径，MERGE 不
+   在**用户级** `~/.claude/settings.json` 注册两处——PostToolUse（matcher `Bash|PowerShell`）与 UserPromptSubmit（v7.3，不带 matcher）；命令里写解析后的绝对路径，MERGE 不
    覆盖，片段与 echo 用例见 hooks/README）。线默认 50 万 token，是用户定的换会话线（change-loop §6）；机器上主要用
    200k 窗口的模型时注册处加 `-Line 100000`。它只注册这一处，不进各项目的 settings.json。
 4. 没有外部前置。superpowers 插件（v6.1）与 OpenSpec CLI（v7.0）都已退役：装着也无妨，但前者的
@@ -123,7 +123,7 @@ settings.json 里命令类 matcher 必须 `Bash|PowerShell`，路径必须走 `$
   ③ Toolkit 行 v7.2。机器级的到线提醒由 Step 0 第 3 项装，项目里不注册。
 - **v7.2 → v7.3**（能力表：需要时提醒人启用客户端自带的能力，连同写好的提示词；项目侧只有两处）：
   ① 项目 CLAUDE.md 的 Hard Rules 加模板里「对一下能力表」那一条（照 `templates/CLAUDE.md` 原句）。② Toolkit 行 v7.3。
-  机器级：Step 0 复制 skill 目录时 `capabilities.md` 跟着走；`context-line.ps1` 的提醒多了一句，重新复制并重跑 echo 用例。
+  机器级：Step 0 复制 skill 目录时 `capabilities.md` 跟着走；`context-line.ps1` 改过（提醒多一句；多注册一处 UserPromptSubmit，有话进来时也量），重新复制、补注册并重跑 echo 用例。
   在途卡和 backlog 不用动。
 
 ## Step 3 — Hooks（此时 stack 已知）

@@ -17,7 +17,11 @@ $cases = @(
   @{ n = '6 commit inside a subagent'; j = '{"agent_id":"a1","tool_input":{"command":"git commit -m y"},"transcript_path":"' + $Over + '"}'; a = '' },
   @{ n = '7 transcript file missing'; j = '{"tool_input":{"command":"git commit -m y"},"transcript_path":"C:/nope/none.jsonl"}'; a = '' },
   @{ n = '8 no transcript_path'; j = '{"tool_input":{"command":"git commit -m y"}}'; a = '' },
-  @{ n = '9 bad JSON'; j = '{not json'; a = '' }
+  @{ n = '9 bad JSON'; j = '{not json'; a = '' },
+  @{ n = '10 message arrives, over the line'; j = '{"hook_event_name":"UserPromptSubmit","prompt":"x","transcript_path":"' + $Over + '"}'; a = '' },
+  @{ n = '11 message arrives, under the line'; j = '{"hook_event_name":"UserPromptSubmit","prompt":"x","transcript_path":"' + $Under + '"}'; a = '' },
+  @{ n = '12 message arrives inside a subagent'; j = '{"hook_event_name":"UserPromptSubmit","agent_id":"a1","prompt":"x","transcript_path":"' + $Over + '"}'; a = '' },
+  @{ n = '13 commit, over the line, event named'; j = '{"hook_event_name":"PostToolUse","tool_input":{"command":"git commit -m y"},"transcript_path":"' + $Over + '"}'; a = '' }
 )
 $in = Join-Path $Work 'in.json'; $out = Join-Path $Work 'out.txt'
 foreach ($c in $cases) {
@@ -30,7 +34,9 @@ foreach ($c in $cases) {
   $new = $txt.Contains('Enable nothing in this session')
   $jsonOk = $false
   if ($txt.Trim()) { try { $null = $txt | ConvertFrom-Json; $jsonOk = $true } catch {} }
-  "{0} | exit={1} | chars={2} | k={3} | capability_sentence={4} | valid_json={5}" -f $c.n, $p.ExitCode, $txt.Trim().Length, $k, $new, $jsonOk
+  $ev = ''
+  if ($jsonOk) { $ev = ($txt | ConvertFrom-Json).hookSpecificOutput.hookEventName }
+  "{0} | exit={1} | chars={2} | k={3} | event={4} | capability_sentence={5} | message_variant={6}" -f $c.n, $p.ExitCode, $txt.Trim().Length, $k, $ev, $new, $txt.Contains('A message has just arrived')
 }
 $bytes = [IO.File]::ReadAllBytes($Hook)
 "non-ASCII bytes in hook: " + @($bytes | Where-Object { $_ -gt 127 }).Count

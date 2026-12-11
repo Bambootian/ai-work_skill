@@ -25,7 +25,7 @@ project-bootstrap Step 3）：工具事件下模型看得见的只有 JSON `hook
 |---|---|---|---|
 | `block-unsafe-test-commands-TEMPLATE.ps1` | PreToolUse / `Bash\|PowerShell` | 1 | 阻断裸跑测试命令（无 filter、无 escape var）；填空后去掉 `-TEMPLATE` |
 | `warn-destructive-git.ps1` | PreToolUse / `Bash\|PowerShell` | 2 | `reset --hard` / `push -f` / `checkout .` / `restore .` / `clean -f` / `branch -D` 提醒 |
-| `context-line.ps1`（**机器级**，v7.2） | PostToolUse / `Bash\|PowerShell` | 2 | 每次 `git commit` 之后读会话日志里主线最近一次回应的用量（输入 + 缓存读 + 缓存写），过线（默认 50 万 token）就提醒模型找安全停点、交接、停下（v7.3 起多一句：本会话不再启用能力；完整命中能力表某一行的，把写好的提示词放进收尾汇报和交接的「没敲定的」）；线以下和其他命令静默 |
+| `context-line.ps1`（**机器级**，v7.2） | PostToolUse / `Bash\|PowerShell` | 2 | 每次 `git commit` 之后读会话日志里主线最近一次回应的用量（输入 + 缓存读 + 缓存写），过线（默认 50 万 token）就提醒模型找安全停点、交接、停下（v7.3 起多一句：本会话不再启用能力；完整命中能力表某一行的，把写好的提示词放进收尾汇报和交接的「没敲定的」）；线以下和其他命令静默。v7.3 起同一个脚本也注册在 UserPromptSubmit：有话进来（人发话、定时唤醒、后台任务回报）时也量，过了线先告诉人、新活最好换会话 |
 
 `warn-apply-phase`（v3）已在 v5 切除（FIELD-LOG 2026-08-14 ablation 台账）；`block-replaced-skills`、
 `block-superpowers-specs-dir` 随 superpowers 插件退役于 v6.1，`warn-route-before-opsx` 随 OpenSpec 退役于 v7.0
@@ -73,6 +73,10 @@ hook 的工作目录**跟着工具当前的 cwd 走**，不是项目根：会话
   "hooks": {
     "PostToolUse": [
       { "matcher": "Bash|PowerShell", "hooks": [
+        { "type": "command", "command": "powershell -NoProfile -File \"C:/Users/<you>/.claude/scripts/context-line.ps1\"", "timeout": 10 } ] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [
         { "type": "command", "command": "powershell -NoProfile -File \"C:/Users/<you>/.claude/scripts/context-line.ps1\"", "timeout": 10 } ] }
     ]
   }
@@ -156,6 +160,7 @@ $p = Start-Process -FilePath cmd -ArgumentList '/c', "chcp 936 >nul & powershell
 | | 同上，`transcript_path` 换成没过线的日志 | 静默，exit 0；命令末尾加 `-Line 1000` 再跑 → 有提醒 |
 | | `git status`、`git log --oneline \| grep commit` | 静默，exit 0 |
 | | 带 `"agent_id":"a1"` 的提交；`transcript_path` 缺失或文件不存在 | 静默，exit 0 |
+| | `{"hook_event_name":"UserPromptSubmit","prompt":"x","transcript_path":"<过线的日志>"}` | 一行 JSON，事件名 UserPromptSubmit，提醒是「有话进来」那一版，exit 0；换成没过线的日志、或带 `agent_id` → 静默 |
 | 所有 hook | 坏 JSON | stderr，exit 1 |
 
 hook 挂载后在会话里真跑一次被拦的命令确认 matcher 生效：echo 只证明脚本对，不证明挂对了 tool。
