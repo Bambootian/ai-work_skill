@@ -25,7 +25,7 @@ project-bootstrap Step 3）：工具事件下模型看得见的只有 JSON `hook
 |---|---|---|---|
 | `block-unsafe-test-commands-TEMPLATE.ps1` | PreToolUse / `Bash\|PowerShell` | 1 | 阻断裸跑测试命令（无 filter、无 escape var）；填空后去掉 `-TEMPLATE` |
 | `warn-destructive-git.ps1` | PreToolUse / `Bash\|PowerShell` | 2 | `reset --hard` / `push -f` / `checkout .` / `restore .` / `clean -f` / `branch -D` 提醒 |
-| `context-line.ps1`（**机器级**，v7.2） | PostToolUse / `Bash\|PowerShell` | 2 | 每次 `git commit` 之后读会话日志里主线最近一次回应的用量（输入 + 缓存读 + 缓存写），过线（默认 50 万 token）就提醒模型找安全停点、交接、停下（v7.3 起多一句：本会话不再启用能力，下一步是等的把写好的提示词放在交接末尾）；线以下和其他命令静默 |
+| `context-line.ps1`（**机器级**，v7.2） | PostToolUse / `Bash\|PowerShell` | 2 | 每次 `git commit` 之后读会话日志里主线最近一次回应的用量（输入 + 缓存读 + 缓存写），过线（默认 50 万 token）就提醒模型找安全停点、交接、停下（v7.3 起多一句：本会话不再启用能力；完整命中能力表某一行的，把写好的提示词放进收尾汇报和交接的「没敲定的」）；线以下和其他命令静默 |
 
 `warn-apply-phase`（v3）已在 v5 切除（FIELD-LOG 2026-08-14 ablation 台账）；`block-replaced-skills`、
 `block-superpowers-specs-dir` 随 superpowers 插件退役于 v6.1，`warn-route-before-opsx` 随 OpenSpec 退役于 v7.0
